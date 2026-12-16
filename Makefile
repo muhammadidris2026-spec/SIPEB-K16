@@ -4,7 +4,8 @@
 #   make test04    -> compile + jalankan uji tahap 04
 #   make test05    -> compile + jalankan uji tahap 05
 #   make test06    -> compile + jalankan uji tahap 06
-#   make memcheck  -> uji tahap 04-06 dengan AddressSanitizer + UBSan
+#   make test07    -> compile + jalankan uji tahap 07
+#   make memcheck  -> uji tahap 04-07 dengan AddressSanitizer + UBSan
 #   make larangan  -> pastikan src/ tidak memakai std::sort/find/list/stack
 #   make clean     -> hapus folder build/
 
@@ -12,7 +13,7 @@ CXX      := g++
 CXXFLAGS := -std=c++17 -Wall -Wextra -pedantic -Isrc
 SRC_LIB  := src/validasi.cpp src/linked_list.cpp src/csv_loader.cpp src/ranking.cpp src/skor.cpp
 
-.PHONY: data test04 test05 test06 memcheck larangan clean
+.PHONY: data test04 test05 test06 test07 memcheck larangan clean
 
 build:
 	mkdir -p build
@@ -41,6 +42,12 @@ build/test_tahap06: tests/test_tahap06.cpp $(SRC_LIB) src/*.h | build
 test06: build/test_tahap06
 	./build/test_tahap06
 
+build/test_tahap07: tests/test_tahap07.cpp $(SRC_LIB) src/*.h | build
+	$(CXX) $(CXXFLAGS) tests/test_tahap07.cpp $(SRC_LIB) -o $@
+
+test07: build/test_tahap07
+	./build/test_tahap07
+
 memcheck: | build
 	$(CXX) $(CXXFLAGS) -g -fsanitize=address,undefined -fno-omit-frame-pointer \
 		tests/test_tahap04.cpp $(SRC_LIB) -o build/test_tahap04_asan
@@ -51,6 +58,9 @@ memcheck: | build
 	$(CXX) $(CXXFLAGS) -g -fsanitize=address,undefined -fno-omit-frame-pointer \
 		tests/test_tahap06.cpp $(SRC_LIB) -o build/test_tahap06_asan
 	ASAN_OPTIONS=detect_leaks=1 ./build/test_tahap06_asan
+	$(CXX) $(CXXFLAGS) -g -fsanitize=address,undefined -fno-omit-frame-pointer \
+		tests/test_tahap07.cpp $(SRC_LIB) -o build/test_tahap07_asan
+	ASAN_OPTIONS=detect_leaks=1 ./build/test_tahap07_asan
 
 larangan:
 	@if grep -nE 'std::(sort|find|list|stack)|#include <(list|stack|algorithm)>' src/*.h src/*.cpp \

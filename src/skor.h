@@ -67,4 +67,43 @@ struct LaporanM1 {
 // Record non-VALID tidak disentuh: skornya tetap NaN.
 LaporanM1 hitungSemuaM1(DaftarTrip& daftar);
 
+// ===========================================================================
+// Tahap 07: modul M2 (Efisiensi)
+// ===========================================================================
+
+// Target efisiensi simulasi (PROJECT_SPEC.md §6.3). Bukan standar kendaraan.
+constexpr double TARGET_KM_PER_LITER = 12.0;
+static_assert(TARGET_KM_PER_LITER > 0.0, "Target km/liter tidak boleh nol");
+
+// Bobot M2 (PROJECT_SPEC.md §5). Jumlahnya wajib 100.
+constexpr double BOBOT_M2_EFISIENSI = 40.0;
+constexpr double BOBOT_M2_KONSUMSI = 40.0;
+constexpr double BOBOT_M2_DEVIASI = 20.0;
+static_assert(BOBOT_M2_EFISIENSI + BOBOT_M2_KONSUMSI + BOBOT_M2_DEVIASI == 100.0,
+              "Total bobot M2 harus 100%");
+
+// Turunan indikator. Mengembalikan NaN bila pembagi <= 0 atau tidak hingga
+// (penjaga pembagian nol; record VALID tidak pernah mengenai cabang ini).
+double hitungEfisiensi(double jarak_km, double volume_liter);        // km/liter
+double hitungKonsumsi100(double jarak_km, double volume_liter);      // liter/100 km
+double hitungDeviasi(double efisiensi, double target_km_per_liter);  // % terhadap target
+
+// M2 = 0.40*efisiensi + 0.40*konsumsi + 0.20*deviasi (tanpa pembulatan).
+double agregasiM2(double sEfisiensi, double sKonsumsi, double sDeviasi);
+
+struct LaporanM2 {
+    bool target_valid = true;         // false bila target <= 0 / tidak hingga
+    int dihitung = 0;
+    int dilewati = 0;
+    double e_min = 0, e_max = 0;      // rentang efisiensi (km/L)
+    double k_min = 0, k_max = 0;      // rentang konsumsi (L/100 km)
+    double d_min = 0, d_max = 0;      // rentang deviasi (%)
+    std::vector<std::string> catatan; // penjelasan max == min / target ditolak
+};
+
+// Menghitung skor M2 untuk semua record VALID. Normalisasi min-maks dilakukan
+// di antara record VALID pada list yang sama (satu skenario).
+// Bila target tidak valid, tidak ada yang dihitung.
+LaporanM2 hitungSemuaM2(DaftarTrip& daftar, double target_km_per_liter = TARGET_KM_PER_LITER);
+
 #endif

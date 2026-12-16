@@ -2,7 +2,7 @@
 #include "skor.h"
 
 #include <cmath>
-#include <sstream>
+#include <limits>
 
 #include "ranking.h"  // JejakPanggilan
 
@@ -153,6 +153,105 @@ LaporanM1 hitungSemuaM1(DaftarTrip& daftar) {
         c.skor_volume = skorVolume(c, valid);
         c.skor_kondisi = sKondisi;
         c.m1 = agregasiM1(c.skor_jarak, c.skor_volume, c.skor_kondisi);
+        ++lap.dihitung;
+    }
+    return lap;
+}
+
+// ===========================================================================
+// Tahap 07: modul M2 (Efisiensi)
+// ===========================================================================
+
+double hitungEfisiensi(double jarak_km, double volume_liter) {
+    if (!std::isfinite(jarak_km) || !std::isfinite(volume_liter) || volume_liter <= 0.0) {
+        return std::numeric_limits<double>::quiet_NaN();
+    }
+    return jarak_km / volume_liter;
+}
+
+double hitungKonsumsi100(double jarak_km, double volume_liter) {
+    if (!std::isfinite(jarak_km) || !std::isfinite(volume_liter) || jarak_km <= 0.0) {
+        return std::numeric_limits<double>::quiet_NaN();
+    }
+    return 100.0 * volume_liter / jarak_km;
+}
+
+double hitungDeviasi(double efisiensi, double target_km_per_liter) {
+    if (!std::isfinite(efisiensi) || !std::isfinite(target_km_per_liter) || target_km_per_liter <= 0.0) {
+        return std::numeric_limits<double>::quiet_NaN();
+    }
+    return 100.0 * std::fabs(efisiensi - target_km_per_liter) / target_km_per_liter;
+}
+
+double agregasiM2(double sEfisiensi, double sKonsumsi, double sDeviasi) {
+    return (BOBOT_M2_EFISIENSI / 100.0) * sEfisiensi +
+           (BOBOT_M2_KONSUMSI / 100.0) * sKonsumsi +
+           (BOBOT_M2_DEVIASI / 100.0) * sDeviasi;
+}
+
+LaporanM2 hitungSemuaM2(DaftarTrip& daftar, double target_km_per_liter) {
+    JejakPanggilan jejak("hitungSemuaM2");
+    LaporanM2 lap;
+    if (!std::isfinite(target_km_per_liter) || target_km_per_liter <= 0.0) {
+        lap.target_valid = false;
+        lap.catatan.push_back("target km/liter tidak valid (harus > 0); M2 tidak dihitung");
+        return lap;
+    }
+
+    // Lintasan 1: hitung turunan dan rentang min-maks di antara record VALID.
+    bool ada = false;
+    for (Node* p = daftar.kepala(); p != nullptr; p = p->next) {
+        const Candidate& c = p->data;
+        if (c.status != Status::VALID) {
+            ++lap.dilewati;
+            continue;
+        }
+        double e = hitungEfisiensi(c.jarak_km, c.volume_liter);
+        double k = hitungKonsumsi100(c.jarak_km, c.volume_liter);
+        double d = hitungDeviasi(e, target_km_per_liter);
+        if (!std::isfinite(e) || !std::isfinite(k) || !std::isfinite(d)) {
+            continue;  // tidak terjadi untuk record VALID
+        }
+        if (!ada) {
+            lap.e_min = lap.e_max = e;
+            lap.k_min = lap.k_max = k;
+            lap.d_min = lap.d_max = d;
+            ada = true;
+        } else {
+            if (e < lap.e_min) lap.e_min = e;
+            if (e > lap.e_max) lap.e_max = e;
+            if (k < lap.k_min) lap.k_min = k;
+            if (k > lap.k_max) lap.k_max = k;
+            if (d < lap.d_min) lap.d_min = d;
+            if (d > lap.d_max) lap.d_max = d;
+        }
+    }
+    if (!ada) {
+        return lap;  // tidak ada record VALID; tidak ada normalisasi/pembagian
+    }
+    if (lap.e_max - lap.e_min <= EPS_RENTANG) {
+        lap.catatan.push_back("efisiensi: semua nilai sama (max == min), skor = 50");
+    }
+    if (lap.k_max - lap.k_min <= EPS_RENTANG) {
+        lap.catatan.push_back("konsumsi per 100 km: semua nilai sama (max == min), skor = 50");
+    }
+    if (lap.d_max - lap.d_min <= EPS_RENTANG) {
+        lap.catatan.push_back("deviasi target: semua nilai sama (max == min), skor = 50");
+    }
+
+    // Lintasan 2: normalisasi dan agregasi (ubah record lewat pointer ke node).
+    for (Node* p = daftar.kepala(); p != nullptr; p = p->next) {
+        Candidate& c = p->data;
+        if (c.status != Status::VALID) {
+            continue;
+        }
+        double e = hitungEfisiensi(c.jarak_km, c.volume_liter);
+        double k = hitungKonsumsi100(c.jarak_km, c.volume_liter);
+        double d = hitungDeviasi(e, target_km_per_liter);
+        c.skor_efisiensi = normalisasiBenefit(e, lap.e_min, lap.e_max);
+        c.skor_konsumsi100 = normalisasiCost(k, lap.k_min, lap.k_max);
+        c.skor_deviasi = normalisasiCost(d, lap.d_min, lap.d_max);
+        c.m2 = agregasiM2(c.skor_efisiensi, c.skor_konsumsi100, c.skor_deviasi);
         ++lap.dihitung;
     }
     return lap;

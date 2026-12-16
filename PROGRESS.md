@@ -1,7 +1,7 @@
 # PROGRESS — SIPEB-K16
 
-**Terakhir diperbarui:** 2026-12-16 — Tahap 06 selesai (rumus M1); tidak melanjutkan ke tahap 07.  
-**Model:** Tahap 01–02: Big Pickle melalui OpenCode. Tahap 03–06: Claude (Anthropic), karena Big Pickle dan model gratis OpenCode lain terkena limit; dasar dan kronologi di §7.  
+**Terakhir diperbarui:** 2026-12-16 — Tahap 07 selesai (rumus M2); tidak melanjutkan ke tahap 08.  
+**Model:** Tahap 01–02: Big Pickle melalui OpenCode. Tahap 03–07: Claude (Anthropic), karena Big Pickle dan model gratis OpenCode lain terkena limit; dasar dan kronologi di §7.  
 **Lingkungan kerja:** `/workspaces/SIPEB-K16` (workspace/OpenCode). Status kuota GitHub Codespaces dan GitHub Pages **tidak diverifikasi** pada tahap ini.
 
 ## 1. Status 12 tahap
@@ -14,7 +14,7 @@
 | 04 | `04_pointer_linked_list_crud.md` | **SELESAI** | `struct Candidate`, `struct Node`, `DaftarTrip` (linked list manual), CRUD, validasi status, load CSV; 82 uji PASS, AddressSanitizer/UBSan 0 error. Bukti di §9. Dikerjakan dengan Claude (lihat §7). |
 | 05 | `05_sort_search_callstack.md` | **SELESAI** | Selection Sort manual (tukar seluruh record), Linear Search id dan kondisi, rantai call stack nyata dengan pencatat jejak; 35 uji PASS, ASan/UBSan 0 error, `make larangan` PASS. Tie-break: S ↓, M2 ↓, id ↑. Bukti di §10. Dikerjakan dengan Claude (lihat §7). |
 | 06 | `06_implementasi_m1.md` | **SELESAI** | Fungsi terpisah per indikator M1 (jarak 50, volume COST pada v_eq per stratum, kondisi 100/75/50/25), normalisasi BENEFIT/COST + max==min → 50, M1 presisi penuh; 42 uji PASS termasuk contoh manual TRIP-006 (M1 = 58.7479849083). Bukti di §11. Dikerjakan dengan Claude (lihat §7). |
-| 07 | `07_implementasi_m2.md` | BELUM DIMULAI | `NOT RUN`. |
+| 07 | `07_implementasi_m2.md` | **SELESAI** | Efisiensi km/L (BENEFIT), konsumsi L/100 km (COST), deviasi terhadap target 12.0 km/L (COST); penjaga bagi nol; target ≤ 0 ditolak; 36 uji PASS termasuk contoh manual TRIP-006 (M2 = 75.4733851707). Bukti di §12. Dikerjakan dengan Claude (lihat §7). |
 | 08 | `08_integrasi_menu_ranking.md` | BELUM DIMULAI | `NOT RUN`. |
 | 09 | `09_stack_filehandling.md` | BELUM DIMULAI | `NOT RUN`. |
 | 10 | `10_pengujian.md` | BELUM DIMULAI | `NOT RUN`. |
@@ -83,6 +83,15 @@
 | `docs/m1_method.md` | Dibuat | Rumus, bobot, aturan per indikator, contoh hitung TRIP-006, rentang v_eq per stratum, presisi, asumsi, keterbatasan. |
 | `Makefile` | Diubah | Tambah `src/skor.cpp`, target `test06`, `memcheck` tahap 04–06. |
 
+### Tahap 07
+
+| File | Aksi | Isi singkat |
+|---|---|---|
+| `src/skor.h/.cpp` | Diubah | Tambah `TARGET_KM_PER_LITER` (12.0, `static_assert` > 0), bobot M2 `constexpr` + `static_assert` total 100, `hitungEfisiensi()`, `hitungKonsumsi100()`, `hitungDeviasi()` (NaN bila pembagi ≤ 0), `agregasiM2()`, `hitungSemuaM2()` (dua lintasan: rentang min–maks lalu normalisasi). |
+| `tests/test_tahap07.cpp` | Dibuat | 36 uji: turunan, deviasi absolut, bagi nol, input NaN, nilai ekstrem sah, bobot, normalisasi min/tengah/maks, efisiensi di atas target, list kosong, max==min, non-VALID tetap NaN, target 0/negatif ditolak, dataset 30, contoh manual TRIP-006. |
+| `docs/m2_method.md` | Dibuat | Rumus, satuan, turunan dari variabel sumber, normalisasi, penjagaan data, contoh hitung TRIP-006, catatan perilaku, asumsi, keterbatasan. |
+| `Makefile` | Diubah | Target `test07`, `memcheck` tahap 04–07. |
+
 Tidak ada file `.cpp`, `.h`, `.js`, `.html`, `.css`, `.csv`, atau dataset yang dibuat/diubah pada tahap 01–02. Tidak ada commit atau push oleh AI; commit dan push dilakukan anggota kelompok.
 
 ## 3. Perintah yang dijalankan dan hasil aktual
@@ -115,7 +124,7 @@ Tidak ada file `.cpp`, `.h`, `.js`, `.html`, `.css`, `.csv`, atau dataset yang d
 3. **Batas simulasi buatan:** `jarak ≤ 1000 km` dan `volume ≤ 200 L` ditetapkan sebagai asumsi untuk aturan `INVALID`, bukan standar nyata; perlu tinjauan pada tahap validasi.
 4. **PUBLISH_BLOCKED:** belum ada persetujuan eksplisit untuk repository publik/GitHub Pages; tidak ada push atau aktivasi Pages.
 5. **NOT VERIFIED:** kuota Codespaces gratis dan status akses gratis tidak diperiksa secara terpisah; tidak ada tindakan berbayar. Tidak ada indikasi limit Big Pickle pada sesi ini, dan tidak ada model/fallback lain yang dipakai.
-6. **Tahap 07–12 belum dimulai.** Diperlukan instruksi eksplisit dari pengguna untuk melanjutkan.
+6. **Tahap 08–12 belum dimulai.** Diperlukan instruksi eksplisit dari pengguna untuk melanjutkan.
 7. **Konsistensi tie-break:** `05_sort_search_callstack.md` menyebut tie-break `M1` menurun "kecuali spesifikasi resmi proyek menyatakan aturan berbeda"; `PROJECT_SPEC.md` FR-11 dan `docs/design.md` §8 memakai `M2` menurun. **Diputuskan di tahap 05:** dipakai `M2` menurun, karena prompt 05 sendiri mengizinkan aturan dari spesifikasi proyek dan FR-11 serta `docs/design.md` §8 sudah menetapkan M2. Alasan dicatat di `docs/algorithm_notes.md` §2.1.
 
 ## 6. Langkah berikutnya
@@ -212,3 +221,25 @@ Skor M1/M2/S pada uji tahap 05 diisi manual. Perhitungan skor sebenarnya: `NOT R
 | Total bobot M1 = 100% | PASS (`static_assert` + uji) |
 
 M2 dan skor akhir S: `NOT RUN` (tahap 07–08).
+
+## 12. Bukti tahap 07 (dijalankan di Codespace `fantastic spork`)
+
+| Perintah | Hasil aktual |
+|---|---|
+| `rm -rf build && make test07` | **PASS** — compile tanpa warning; `Ringkasan: 36 PASS, 0 FAIL`. |
+| `make test04`, `test05`, `test06` (regresi) | **PASS** — 82, 35, 42 PASS. |
+| `make memcheck` | **PASS** — tahap 04–07 semua PASS; tidak ada laporan ASan/LeakSanitizer/UBSan. |
+| `make larangan` | **PASS** |
+
+| Kasus yang diminta prompt 07 | Hasil |
+|---|---|
+| Turunan dari variabel sumber yang tepat | PASS (e = jarak/volume, k = 100·volume/jarak, d = 100·\|e − 12\|/12) |
+| Batas (min/tengah/maks) | PASS (BENEFIT 0/50/100, COST 0/60/100 pada data kecil) |
+| Kasus max == min | PASS (skor 50 + 3 catatan) |
+| Nilai ekstrem yang sah | PASS (1000 km / 0.01 L tetap terhitung) |
+| Pembagian nol | PASS (volume 0, jarak 0, target 0 → NaN, tidak crash) |
+| Indikator wajib kosong / tidak valid | PASS (tidak dihitung, tetap NaN) |
+| Contoh manual | PASS (TRIP-006: efisiensi 58.7735069731, konsumsi 80.8591282375, deviasi 98.1016554324, M2 75.4733851707; dihitung terpisah lalu dicocokkan) |
+| Total bobot M2 = 100% | PASS (`static_assert` + uji) |
+
+Skor akhir S dan menu utama: `NOT RUN` (tahap 08).
