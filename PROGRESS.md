@@ -1,7 +1,7 @@
 # PROGRESS — SIPEB-K16
 
-**Terakhir diperbarui:** 2026-12-16 — Tahap 05 selesai (Selection Sort, Linear Search, call stack); tidak melanjutkan ke tahap 06.  
-**Model:** Tahap 01–02: Big Pickle melalui OpenCode. Tahap 03–05: Claude (Anthropic), karena Big Pickle dan model gratis OpenCode lain terkena limit; dasar dan kronologi di §7.  
+**Terakhir diperbarui:** 2026-12-16 — Tahap 06 selesai (rumus M1); tidak melanjutkan ke tahap 07.  
+**Model:** Tahap 01–02: Big Pickle melalui OpenCode. Tahap 03–06: Claude (Anthropic), karena Big Pickle dan model gratis OpenCode lain terkena limit; dasar dan kronologi di §7.  
 **Lingkungan kerja:** `/workspaces/SIPEB-K16` (workspace/OpenCode). Status kuota GitHub Codespaces dan GitHub Pages **tidak diverifikasi** pada tahap ini.
 
 ## 1. Status 12 tahap
@@ -13,7 +13,7 @@
 | 03 | `03_generator_30_data_cpp17.md` | **SELESAI** | `tools/generate_data.cpp`, `data/dataset_synthetic.csv` (30 record, seed 42), `data/test_fixture_invalid.csv`, `docs/data_dictionary.md`, `.gitignore`. Compile tanpa warning, 30 baris data, hasil reproducible. Bukti di §8. Dikerjakan dengan Claude (lihat §7). |
 | 04 | `04_pointer_linked_list_crud.md` | **SELESAI** | `struct Candidate`, `struct Node`, `DaftarTrip` (linked list manual), CRUD, validasi status, load CSV; 82 uji PASS, AddressSanitizer/UBSan 0 error. Bukti di §9. Dikerjakan dengan Claude (lihat §7). |
 | 05 | `05_sort_search_callstack.md` | **SELESAI** | Selection Sort manual (tukar seluruh record), Linear Search id dan kondisi, rantai call stack nyata dengan pencatat jejak; 35 uji PASS, ASan/UBSan 0 error, `make larangan` PASS. Tie-break: S ↓, M2 ↓, id ↑. Bukti di §10. Dikerjakan dengan Claude (lihat §7). |
-| 06 | `06_implementasi_m1.md` | BELUM DIMULAI | `NOT RUN`. |
+| 06 | `06_implementasi_m1.md` | **SELESAI** | Fungsi terpisah per indikator M1 (jarak 50, volume COST pada v_eq per stratum, kondisi 100/75/50/25), normalisasi BENEFIT/COST + max==min → 50, M1 presisi penuh; 42 uji PASS termasuk contoh manual TRIP-006 (M1 = 58.7479849083). Bukti di §11. Dikerjakan dengan Claude (lihat §7). |
 | 07 | `07_implementasi_m2.md` | BELUM DIMULAI | `NOT RUN`. |
 | 08 | `08_integrasi_menu_ranking.md` | BELUM DIMULAI | `NOT RUN`. |
 | 09 | `09_stack_filehandling.md` | BELUM DIMULAI | `NOT RUN`. |
@@ -73,6 +73,16 @@
 | `docs/algorithm_notes.md` | Dibuat | Lokasi kode, pseudocode, trace Selection Sort, kompleksitas, Linear Search, penjelasan call stack mesin vs pencatat jejak. |
 | `Makefile` | Diubah | Tambah `src/ranking.cpp`, target `test05`, `memcheck` untuk tahap 04–05, target `larangan`. |
 
+### Tahap 06
+
+| File | Aksi | Isi singkat |
+|---|---|---|
+| `src/skor.h/.cpp` | Dibuat | `normalisasiBenefit()`, `normalisasiCost()`, `batasi0sampai100()`, `skorJarak()`, `hitungVeq()`, `skorKondisi()`, `himpunanVolume()` (stratum / fallback), `skorVolume()`, `agregasiM1()`, `hitungSemuaM1()`; bobot `constexpr` + `static_assert` total 100. |
+| `src/candidate.h` | Diubah | Field skor awal NaN ("belum/tidak dihitung") agar record non-VALID tidak pernah tampak bernilai 0. |
+| `tests/test_tahap06.cpp` | Dibuat | 42 uji: min/maks/tengah BENEFIT & COST, rentang nol, clamp, kategori + ejaan salah, jarak 50, v_eq, bobot, stratum/fallback/max==min, setara jarak, list kosong, non-VALID tetap NaN, dataset 30, contoh manual TRIP-006. |
+| `docs/m1_method.md` | Dibuat | Rumus, bobot, aturan per indikator, contoh hitung TRIP-006, rentang v_eq per stratum, presisi, asumsi, keterbatasan. |
+| `Makefile` | Diubah | Tambah `src/skor.cpp`, target `test06`, `memcheck` tahap 04–06. |
+
 Tidak ada file `.cpp`, `.h`, `.js`, `.html`, `.css`, `.csv`, atau dataset yang dibuat/diubah pada tahap 01–02. Tidak ada commit atau push oleh AI; commit dan push dilakukan anggota kelompok.
 
 ## 3. Perintah yang dijalankan dan hasil aktual
@@ -105,7 +115,7 @@ Tidak ada file `.cpp`, `.h`, `.js`, `.html`, `.css`, `.csv`, atau dataset yang d
 3. **Batas simulasi buatan:** `jarak ≤ 1000 km` dan `volume ≤ 200 L` ditetapkan sebagai asumsi untuk aturan `INVALID`, bukan standar nyata; perlu tinjauan pada tahap validasi.
 4. **PUBLISH_BLOCKED:** belum ada persetujuan eksplisit untuk repository publik/GitHub Pages; tidak ada push atau aktivasi Pages.
 5. **NOT VERIFIED:** kuota Codespaces gratis dan status akses gratis tidak diperiksa secara terpisah; tidak ada tindakan berbayar. Tidak ada indikasi limit Big Pickle pada sesi ini, dan tidak ada model/fallback lain yang dipakai.
-6. **Tahap 06–12 belum dimulai.** Diperlukan instruksi eksplisit dari pengguna untuk melanjutkan.
+6. **Tahap 07–12 belum dimulai.** Diperlukan instruksi eksplisit dari pengguna untuk melanjutkan.
 7. **Konsistensi tie-break:** `05_sort_search_callstack.md` menyebut tie-break `M1` menurun "kecuali spesifikasi resmi proyek menyatakan aturan berbeda"; `PROJECT_SPEC.md` FR-11 dan `docs/design.md` §8 memakai `M2` menurun. **Diputuskan di tahap 05:** dipakai `M2` menurun, karena prompt 05 sendiri mengizinkan aturan dari spesifikasi proyek dan FR-11 serta `docs/design.md` §8 sudah menetapkan M2. Alasan dicatat di `docs/algorithm_notes.md` §2.1.
 
 ## 6. Langkah berikutnya
@@ -182,3 +192,23 @@ Catatan: uji memakai folder `build/` untuk berkas sementara; jalankan lewat `mak
 | Call stack | PASS (jejak masuk/keluar LIFO: tampilkanRanking → bangunRanking → urutkanRanking → cariIndeksTerbaik) |
 
 Skor M1/M2/S pada uji tahap 05 diisi manual. Perhitungan skor sebenarnya: `NOT RUN` (tahap 06–08).
+
+## 11. Bukti tahap 06 (dijalankan di Codespace `fantastic spork`)
+
+| Perintah | Hasil aktual |
+|---|---|
+| `rm -rf build && make test06` | **PASS** — compile tanpa warning; `Ringkasan: 42 PASS, 0 FAIL`. |
+| `make test04`, `make test05` (regresi) | **PASS** — 82 PASS dan 35 PASS. |
+| `make memcheck` | **PASS** — tahap 04/05/06: 82/35/42 PASS; tidak ada laporan ASan/LeakSanitizer/UBSan. |
+| `make larangan` | **PASS** |
+
+| Kasus yang diminta prompt 06 | Hasil |
+|---|---|
+| Nilai minimum / maksimum / tengah | PASS (BENEFIT 0/100/50, COST 100/0/25) |
+| Batas kategori | PASS (4 kategori; `macet`, `lancar`, kosong → tidak diberi angka) |
+| Data kosong | PASS (list kosong; record NA tetap NaN, tidak 0) |
+| Rentang nol (max == min) | PASS (skor 50, tanpa pembagian nol, dicatat) |
+| Contoh hitung manual | PASS (TRIP-006: v_eq 8.4552845528, volume 62.4932830277, M1 58.7479849083; dihitung terpisah lalu dicocokkan) |
+| Total bobot M1 = 100% | PASS (`static_assert` + uji) |
+
+M2 dan skor akhir S: `NOT RUN` (tahap 07–08).

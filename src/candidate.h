@@ -4,6 +4,7 @@
 #ifndef SIPEB_CANDIDATE_H
 #define SIPEB_CANDIDATE_H
 
+#include <limits>
 #include <string>
 
 enum class Status {
@@ -33,16 +34,17 @@ struct Candidate {
     std::string alasan_status;  // kosong bila VALID
 
     // Skor indikator dan agregasi. Hanya bermakna untuk record VALID.
-    // Diisi pada tahap 06-08; record non-VALID tidak diberi skor 0 palsu.
-    double skor_jarak = 0.0;
-    double skor_volume = 0.0;
-    double skor_kondisi = 0.0;
-    double skor_efisiensi = 0.0;
-    double skor_konsumsi100 = 0.0;
-    double skor_deviasi = 0.0;
-    double m1 = 0.0;
-    double m2 = 0.0;
-    double skor_akhir = 0.0;
+    // Nilai awal NaN = "belum/tidak dihitung". Record non-VALID tetap NaN,
+    // tidak pernah diberi skor 0 palsu.
+    double skor_jarak = std::numeric_limits<double>::quiet_NaN();
+    double skor_volume = std::numeric_limits<double>::quiet_NaN();
+    double skor_kondisi = std::numeric_limits<double>::quiet_NaN();
+    double skor_efisiensi = std::numeric_limits<double>::quiet_NaN();
+    double skor_konsumsi100 = std::numeric_limits<double>::quiet_NaN();
+    double skor_deviasi = std::numeric_limits<double>::quiet_NaN();
+    double m1 = std::numeric_limits<double>::quiet_NaN();
+    double m2 = std::numeric_limits<double>::quiet_NaN();
+    double skor_akhir = std::numeric_limits<double>::quiet_NaN();
     bool sudah_dihitung = false;
 
     bool ikutRanking() const { return status == Status::VALID; }
