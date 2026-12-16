@@ -1,7 +1,7 @@
 # PROGRESS — SIPEB-K16
 
-**Terakhir diperbarui:** 2026-12-16 — Tahap 04 selesai (pointer, linked list manual, CRUD, load CSV); tidak melanjutkan ke tahap 05.  
-**Model:** Tahap 01–02: Big Pickle melalui OpenCode. Tahap 03–04: Claude (Anthropic), karena Big Pickle dan model gratis OpenCode lain terkena limit; dasar dan kronologi di §7.  
+**Terakhir diperbarui:** 2026-12-16 — Tahap 05 selesai (Selection Sort, Linear Search, call stack); tidak melanjutkan ke tahap 06.  
+**Model:** Tahap 01–02: Big Pickle melalui OpenCode. Tahap 03–05: Claude (Anthropic), karena Big Pickle dan model gratis OpenCode lain terkena limit; dasar dan kronologi di §7.  
 **Lingkungan kerja:** `/workspaces/SIPEB-K16` (workspace/OpenCode). Status kuota GitHub Codespaces dan GitHub Pages **tidak diverifikasi** pada tahap ini.
 
 ## 1. Status 12 tahap
@@ -12,7 +12,7 @@
 | 02 | `02_desain_ipo_flowchart.md` | **SELESAI** | `docs/design.md` dibuat (IPO keseluruhan + M1/M2, pseudocode, struktur `Candidate`/`Node`/stack, menu, validasi/error handling, aturan ranking, 6 flowchart Mermaid, analisis kompleksitas). Tidak ada source code aplikasi. Bukti di §2–§4. |
 | 03 | `03_generator_30_data_cpp17.md` | **SELESAI** | `tools/generate_data.cpp`, `data/dataset_synthetic.csv` (30 record, seed 42), `data/test_fixture_invalid.csv`, `docs/data_dictionary.md`, `.gitignore`. Compile tanpa warning, 30 baris data, hasil reproducible. Bukti di §8. Dikerjakan dengan Claude (lihat §7). |
 | 04 | `04_pointer_linked_list_crud.md` | **SELESAI** | `struct Candidate`, `struct Node`, `DaftarTrip` (linked list manual), CRUD, validasi status, load CSV; 82 uji PASS, AddressSanitizer/UBSan 0 error. Bukti di §9. Dikerjakan dengan Claude (lihat §7). |
-| 05 | `05_sort_search_callstack.md` | BELUM DIMULAI | `NOT RUN`. |
+| 05 | `05_sort_search_callstack.md` | **SELESAI** | Selection Sort manual (tukar seluruh record), Linear Search id dan kondisi, rantai call stack nyata dengan pencatat jejak; 35 uji PASS, ASan/UBSan 0 error, `make larangan` PASS. Tie-break: S ↓, M2 ↓, id ↑. Bukti di §10. Dikerjakan dengan Claude (lihat §7). |
 | 06 | `06_implementasi_m1.md` | BELUM DIMULAI | `NOT RUN`. |
 | 07 | `07_implementasi_m2.md` | BELUM DIMULAI | `NOT RUN`. |
 | 08 | `08_integrasi_menu_ranking.md` | BELUM DIMULAI | `NOT RUN`. |
@@ -64,6 +64,15 @@
 | `tools/generate_data.cpp`, `data/test_fixture_invalid.csv`, `docs/data_dictionary.md` | Diubah | Id fixture `FIX-xxx` → `TRIP-9xx` (agar format id sah dan status hanya ditentukan kasus uji), tambah kasus jarak `abc` dan id `TRIP-12`. **Dataset utama tidak berubah** (hash sama). |
 | `.gitignore` | Diubah | Tambah `build/`. |
 
+### Tahap 05
+
+| File | Aksi | Isi singkat |
+|---|---|---|
+| `src/ranking.h/.cpp` | Dibuat | `lebihDulu()` (S ↓, M2 ↓, id ↑, toleransi `EPS_SKOR`), `urutkanRanking()` + `cariIndeksTerbaik()` (Selection Sort manual, tukar seluruh record, menghitung perbandingan), `bangunRanking()` (hanya VALID, bekerja pada salinan), `tampilkanRanking()`, `cariIdLinear()`, `cariKondisiLinear()`, pencatat `JejakPanggilan`. |
+| `tests/test_tahap05.cpp` | Dibuat | 35 uji: kosong, satu elemen, urutan terbalik, sudah urut, seri S, seri S+M2, selisih < EPS, tukar seluruh field, contoh trace dokumen, ranking 30 record + non-VALID, 435 perbandingan, search id/kondisi ditemukan/tidak, jejak call stack LIFO. |
+| `docs/algorithm_notes.md` | Dibuat | Lokasi kode, pseudocode, trace Selection Sort, kompleksitas, Linear Search, penjelasan call stack mesin vs pencatat jejak. |
+| `Makefile` | Diubah | Tambah `src/ranking.cpp`, target `test05`, `memcheck` untuk tahap 04–05, target `larangan`. |
+
 Tidak ada file `.cpp`, `.h`, `.js`, `.html`, `.css`, `.csv`, atau dataset yang dibuat/diubah pada tahap 01–02. Tidak ada commit atau push oleh AI; commit dan push dilakukan anggota kelompok.
 
 ## 3. Perintah yang dijalankan dan hasil aktual
@@ -96,8 +105,8 @@ Tidak ada file `.cpp`, `.h`, `.js`, `.html`, `.css`, `.csv`, atau dataset yang d
 3. **Batas simulasi buatan:** `jarak ≤ 1000 km` dan `volume ≤ 200 L` ditetapkan sebagai asumsi untuk aturan `INVALID`, bukan standar nyata; perlu tinjauan pada tahap validasi.
 4. **PUBLISH_BLOCKED:** belum ada persetujuan eksplisit untuk repository publik/GitHub Pages; tidak ada push atau aktivasi Pages.
 5. **NOT VERIFIED:** kuota Codespaces gratis dan status akses gratis tidak diperiksa secara terpisah; tidak ada tindakan berbayar. Tidak ada indikasi limit Big Pickle pada sesi ini, dan tidak ada model/fallback lain yang dipakai.
-6. **Tahap 05–12 belum dimulai.** Diperlukan instruksi eksplisit dari pengguna untuk melanjutkan.
-7. **Konsistensi tie-break:** `05_sort_search_callstack.md` menyebut tie-break `M1` menurun "kecuali spesifikasi resmi proyek menyatakan aturan berbeda"; `PROJECT_SPEC.md` FR-11 dan `docs/design.md` §8 memakai `M2` menurun. Tahap 05 harus mengikuti salah satu secara konsisten dan mencatat alasannya.
+6. **Tahap 06–12 belum dimulai.** Diperlukan instruksi eksplisit dari pengguna untuk melanjutkan.
+7. **Konsistensi tie-break:** `05_sort_search_callstack.md` menyebut tie-break `M1` menurun "kecuali spesifikasi resmi proyek menyatakan aturan berbeda"; `PROJECT_SPEC.md` FR-11 dan `docs/design.md` §8 memakai `M2` menurun. **Diputuskan di tahap 05:** dipakai `M2` menurun, karena prompt 05 sendiri mengizinkan aturan dari spesifikasi proyek dan FR-11 serta `docs/design.md` §8 sudah menetapkan M2. Alasan dicatat di `docs/algorithm_notes.md` §2.1.
 
 ## 6. Langkah berikutnya
 
@@ -153,3 +162,23 @@ Cakupan uji yang diminta prompt 04:
 | File tidak ada / kosong / header salah → gagal, list kosong | PASS |
 
 Catatan: uji memakai folder `build/` untuk berkas sementara; jalankan lewat `make test04` dari root repo. Program menu utama: `NOT RUN` (tahap 08).
+
+## 10. Bukti tahap 05 (dijalankan di Codespace `fantastic spork`)
+
+| Perintah | Hasil aktual |
+|---|---|
+| `rm -rf build && make test05` | **PASS** — compile tanpa warning; `Ringkasan: 35 PASS, 0 FAIL`. |
+| `make test04` (regresi) | **PASS** — 82 PASS, 0 FAIL. |
+| `make memcheck` | **PASS** — tahap 04: 82 PASS, tahap 05: 35 PASS; tidak ada laporan ASan/LeakSanitizer/UBSan. |
+| `make larangan` | **PASS** — tidak ada `std::sort`/`std::find`/`std::list`/`std::stack` di `src/` (baris komentar diabaikan; pemakaian nyata terbukti tertangkap saat diuji). |
+
+| Kasus yang diminta prompt 05 | Hasil |
+|---|---|
+| Data kosong | PASS (0 perbandingan; ranking kosong dengan pesan) |
+| Satu elemen | PASS |
+| Urutan terbalik | PASS (10 perbandingan untuk n = 5) |
+| Skor seri | PASS (S seri → M2 ↓; S+M2 seri → id ↑; TRIP-006 di atas TRIP-030) |
+| Target ditemukan / tidak ditemukan | PASS (awal/tengah/akhir/tidak ada/id kosong; kondisi 10/9/6/5, kondisi tak dikenal → kosong) |
+| Call stack | PASS (jejak masuk/keluar LIFO: tampilkanRanking → bangunRanking → urutkanRanking → cariIndeksTerbaik) |
+
+Skor M1/M2/S pada uji tahap 05 diisi manual. Perhitungan skor sebenarnya: `NOT RUN` (tahap 06–08).

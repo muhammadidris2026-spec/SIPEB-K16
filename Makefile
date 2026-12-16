@@ -2,14 +2,16 @@
 # Pemakaian:
 #   make data      -> compile + jalankan generator dataset (seed 42)
 #   make test04    -> compile + jalankan uji tahap 04
-#   make memcheck  -> uji tahap 04 dengan AddressSanitizer + UBSan
+#   make test05    -> compile + jalankan uji tahap 05
+#   make memcheck  -> uji tahap 04-05 dengan AddressSanitizer + UBSan
+#   make larangan  -> pastikan src/ tidak memakai std::sort/find/list/stack
 #   make clean     -> hapus folder build/
 
 CXX      := g++
 CXXFLAGS := -std=c++17 -Wall -Wextra -pedantic -Isrc
-SRC_LIB  := src/validasi.cpp src/linked_list.cpp src/csv_loader.cpp
+SRC_LIB  := src/validasi.cpp src/linked_list.cpp src/csv_loader.cpp src/ranking.cpp
 
-.PHONY: data test04 memcheck clean
+.PHONY: data test04 test05 memcheck larangan clean
 
 build:
 	mkdir -p build
@@ -26,10 +28,27 @@ build/test_tahap04: tests/test_tahap04.cpp $(SRC_LIB) src/*.h | build
 test04: build/test_tahap04
 	./build/test_tahap04
 
+build/test_tahap05: tests/test_tahap05.cpp $(SRC_LIB) src/*.h | build
+	$(CXX) $(CXXFLAGS) tests/test_tahap05.cpp $(SRC_LIB) -o $@
+
+test05: build/test_tahap05
+	./build/test_tahap05
+
 memcheck: | build
 	$(CXX) $(CXXFLAGS) -g -fsanitize=address,undefined -fno-omit-frame-pointer \
 		tests/test_tahap04.cpp $(SRC_LIB) -o build/test_tahap04_asan
 	ASAN_OPTIONS=detect_leaks=1 ./build/test_tahap04_asan
+	$(CXX) $(CXXFLAGS) -g -fsanitize=address,undefined -fno-omit-frame-pointer \
+		tests/test_tahap05.cpp $(SRC_LIB) -o build/test_tahap05_asan
+	ASAN_OPTIONS=detect_leaks=1 ./build/test_tahap05_asan
+
+larangan:
+	@if grep -nE 'std::(sort|find|list|stack)|#include <(list|stack|algorithm)>' src/*.h src/*.cpp \
+		| grep -vE ':[0-9]+:[[:space:]]*//'; then \
+		echo "FAIL: ditemukan pemakaian yang dilarang"; exit 1; \
+	else \
+		echo "PASS: tidak ada std::sort/std::find/std::list/std::stack di src/"; \
+	fi
 
 clean:
 	rm -rf build
