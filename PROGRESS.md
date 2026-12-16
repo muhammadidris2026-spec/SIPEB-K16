@@ -1,7 +1,7 @@
 # PROGRESS — SIPEB-K16
 
-**Terakhir diperbarui:** 2026-12-16 — Tahap 02 selesai (desain IPO/flowchart); tidak melanjutkan ke tahap 03.  
-**Model:** Big Pickle melalui OpenCode (satu-satunya model yang digunakan).  
+**Terakhir diperbarui:** 2026-12-16 — Tahap 03 selesai (generator 30 data sintetis C++17); tidak melanjutkan ke tahap 04.  
+**Model:** Tahap 01–02: Big Pickle melalui OpenCode. Tahap 03: Claude (Anthropic), karena Big Pickle dan model gratis OpenCode lain terkena limit; dasar dan kronologi di §7.  
 **Lingkungan kerja:** `/workspaces/SIPEB-K16` (workspace/OpenCode). Status kuota GitHub Codespaces dan GitHub Pages **tidak diverifikasi** pada tahap ini.
 
 ## 1. Status 12 tahap
@@ -10,7 +10,7 @@
 |---:|---|---|---|
 | 01 | `01_analisis_spesifikasi.md` | **SELESAI** | `PROJECT_SPEC.md`, `AGENTS.md`, dan `PROGRESS.md` dibuat; tidak ada kode aplikasi. Bukti di §2–§4 lama. |
 | 02 | `02_desain_ipo_flowchart.md` | **SELESAI** | `docs/design.md` dibuat (IPO keseluruhan + M1/M2, pseudocode, struktur `Candidate`/`Node`/stack, menu, validasi/error handling, aturan ranking, 6 flowchart Mermaid, analisis kompleksitas). Tidak ada source code aplikasi. Bukti di §2–§4. |
-| 03 | `03_generator_30_data_cpp17.md` | BELUM DIMULAI | `NOT RUN`. |
+| 03 | `03_generator_30_data_cpp17.md` | **SELESAI** | `tools/generate_data.cpp`, `data/dataset_synthetic.csv` (30 record, seed 42), `data/test_fixture_invalid.csv`, `docs/data_dictionary.md`, `.gitignore`. Compile tanpa warning, 30 baris data, hasil reproducible. Bukti di §8. Dikerjakan dengan Claude (lihat §7). |
 | 04 | `04_pointer_linked_list_crud.md` | BELUM DIMULAI | `NOT RUN`. |
 | 05 | `05_sort_search_callstack.md` | BELUM DIMULAI | `NOT RUN`. |
 | 06 | `06_implementasi_m1.md` | BELUM DIMULAI | `NOT RUN`. |
@@ -38,7 +38,19 @@
 | `docs/design.md` | Dibuat | IPO keseluruhan + IPO M1/M2; struktur `Candidate`/`Node`/ActionStack; pseudocode alur utama, validasi, hitung skor/call stack, Selection Sort, Linear Search, stack LIFO; menu; validasi/error handling; aturan ranking; 6 flowchart Mermaid (alur utama, validasi, hitung skor, sorting, searching, penyimpanan/riwayat); analisis kompleksitas; catatan asumsi §6. |
 | `PROGRESS.md` | Diperbarui | Menambahkan status/bukti tahap 02. |
 
-Tidak ada file `.cpp`, `.h`, `.js`, `.html`, `.css`, `.csv`, atau dataset yang dibuat/diubah pada tahap 01–02. Tidak ada commit atau push.
+### Tahap 03
+
+| File | Aksi | Isi singkat |
+|---|---|---|
+| `tools/generate_data.cpp` | Dibuat | Generator C++17 (standard library): `std::mt19937` seed 42 dengan transformasi uniform/normal buatan sendiri agar reproducible lintas platform; kuota kondisi 10/9/6/5 diacak Fisher–Yates; jarak per kondisi; efisiensi = dasar kondisi + variasi normal; volume = jarak / efisiensi; validasi 30 record, id unik, rentang §7; menulis dataset dan fixture; mencetak ringkasan saja. |
+| `data/dataset_synthetic.csv` | Dibuat oleh generator | Header `id_trip,jarak_km,volume_liter,kondisi,data_origin,seed` + 30 record VALID, `data_origin=SYNTHETIC`, `seed=42`. |
+| `data/test_fixture_invalid.csv` | Dibuat oleh generator | 11 record uji terpisah (3 `DATA_INCOMPLETE`, 8 `INVALID`) dengan kolom `expected_status`. Bukan bagian 30 record. |
+| `docs/data_dictionary.md` | Dibuat | Definisi kolom, satuan, rentang, distribusi, hubungan yang dibangun, kasus uji sengaja, seed, asumsi, keterbatasan. |
+| `.gitignore` | Dibuat | Mengecualikan binary hasil compile (`generate_data`, `app`, `*.o`, dll.). |
+| `AGENTS.md` | Diperbarui | Menambah §7 pengecualian model tahap 03. |
+| `PROGRESS.md` | Diperbarui | Status tahap 03, §7 kendala, §8 bukti. |
+
+Tidak ada file `.cpp`, `.h`, `.js`, `.html`, `.css`, `.csv`, atau dataset yang dibuat/diubah pada tahap 01–02. Tidak ada commit atau push oleh AI; commit dan push dilakukan anggota kelompok.
 
 ## 3. Perintah yang dijalankan dan hasil aktual
 
@@ -70,8 +82,35 @@ Tidak ada file `.cpp`, `.h`, `.js`, `.html`, `.css`, `.csv`, atau dataset yang d
 3. **Batas simulasi buatan:** `jarak ≤ 1000 km` dan `volume ≤ 200 L` ditetapkan sebagai asumsi untuk aturan `INVALID`, bukan standar nyata; perlu tinjauan pada tahap validasi.
 4. **PUBLISH_BLOCKED:** belum ada persetujuan eksplisit untuk repository publik/GitHub Pages; tidak ada push atau aktivasi Pages.
 5. **NOT VERIFIED:** kuota Codespaces gratis dan status akses gratis tidak diperiksa secara terpisah; tidak ada tindakan berbayar. Tidak ada indikasi limit Big Pickle pada sesi ini, dan tidak ada model/fallback lain yang dipakai.
-6. **Tahap 02–12 belum dimulai** sesuai perintah. Diperlukan instruksi eksplisit dari pengguna untuk melanjutkan.
+6. **Tahap 04–12 belum dimulai.** Diperlukan instruksi eksplisit dari pengguna untuk melanjutkan.
+7. **Konsistensi tie-break:** `05_sort_search_callstack.md` menyebut tie-break `M1` menurun "kecuali spesifikasi resmi proyek menyatakan aturan berbeda"; `PROJECT_SPEC.md` FR-11 dan `docs/design.md` §8 memakai `M2` menurun. Tahap 05 harus mengikuti salah satu secara konsisten dan mencatat alasannya.
 
 ## 6. Langkah berikutnya
 
 Hentikan pekerjaan di tahap 01. Lanjutkan hanya jika pengguna secara eksplisit meminta tahap 02 dan akses Big Pickle gratis masih tersedia. Sebelum simulasi, minta persetujuan atas asumsi di `PROJECT_SPEC.md` §6.
+
+## 7. Kendala, solusi, dan alternatif
+
+| Tanggal | Kendala | Tindakan / solusi | Hasil |
+|---|---|---|---|
+| 2026-12-16 | Saat memulai tahap 03, Big Pickle (OpenCode 2.5.1, akun `muhammadidris2026-spec`) membalas `Error: Free usage limit reached.` | FULL STOP sesuai `00_README.md`; tidak retry berulang. | Tidak ada file berubah. |
+| 2026-12-16 | Mengikuti saran di grup kelas (ganti akun bila limit), dicoba Codespace dari akun anggota kedua (`Midore76`) dengan OpenCode 1.19.6. | Satu kali percobaan tahap 03. Log OpenCode berisi `Free usage limit reached`; proses dihentikan karena OpenCode 1.x mencoba ulang otomatis. | Limit ikut berlaku. Tidak ada file berubah. |
+| 2026-12-16 | Mencoba model gratis lain di OpenCode (`opencode/deepseek-v4.1-flash-free`). | Satu kali percobaan. | `Free usage limit reached` (limit berlaku untuk semua model gratis OpenCode). |
+| 2026-12-16 | Batas waktu pengumpulan Kamis 17-12-2026 pukul 24.00; reset limit tidak diumumkan (perkiraan 5–8 jam per siklus), tidak cukup untuk tahap 03–12. | Memakai izin dosen di grup kelas tanggal 2026-12-14: "Jika kendala tersebut tidak bisa diatasi, daripada stuck hanya fokus itu saja, gunakan provider lain saja juga boleh." | Tahap 03 dikerjakan dengan **Claude (Anthropic)**. Tidak ada biaya, billing, kartu, atau API key yang ditambahkan ke repository. |
+
+Pembagian peran tahap 03: Claude menulis kode dan dokumen, lalu menjalankan compile dan validasi di Codespace. Anggota kelompok memeriksa hasil dan menjalankan sendiri `git add`, `git commit`, dan `git push` dengan akun GitHub masing-masing. Semua aturan lain di `00_README.md` dan `AGENTS.md` tetap berlaku.
+
+## 8. Bukti tahap 03 (dijalankan di Codespace `fantastic spork`)
+
+| Perintah | Hasil aktual |
+|---|---|
+| `g++ -std=c++17 -Wall -Wextra -pedantic tools/generate_data.cpp -o generate_data` | **PASS** — exit 0, tanpa warning. |
+| `./generate_data` | **PASS** — exit 0; `Validasi: PASS (30 record, id unik, rentang dan kategori sah)`; jarak 11.50–178.90 km; volume 1.17–14.47 L; km/L 5.49–16.27 (rata-rata 11.52); kondisi Lancar=10, sedang=9, padat=6, berat=5. |
+| `wc -l data/dataset_synthetic.csv` | **PASS** — 31 baris (1 header + 30 data). |
+| `sha256sum data/dataset_synthetic.csv` (dua kali menjalankan generator) | **PASS** — sama: `2340722f71ffe42e899d42820b8448034d60c43188f77fc924f4088e7e2b3549`. Hash yang sama juga diperoleh saat diuji di lingkungan lain dengan g++ 13.3. |
+| `sha256sum data/test_fixture_invalid.csv` | `e7ff539fd7ade329a495150f859d95023ead2273b1e9b073181f0d665be11e4c` |
+| `./generate_data 7 <file lain>` | **PASS** — seed berbeda menghasilkan isi berbeda. |
+| Cek id unik, rentang, kategori | **PASS** — divalidasi di dalam generator sebelum file ditulis; 0 id duplikat. |
+| `git status --short` | Hanya file baru tahap 03; binary `generate_data` tidak muncul (tercakup `.gitignore`). |
+
+Seluruh data tidak dicetak ke terminal. Pengujian parsing dataset oleh program utama: `NOT RUN` (tahap 04).

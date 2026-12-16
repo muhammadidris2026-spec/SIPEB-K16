@@ -1,0 +1,10 @@
+# Binary hasil compile
+generate_data
+app
+sipeb
+*.out
+*.o
+*.exe
+
+# Berkas sementara
+*.tmp
