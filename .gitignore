@@ -1,4 +1,5 @@
-# Binary hasil compile
+# Binary dan hasil build
+build/
 generate_data
 app
 sipeb

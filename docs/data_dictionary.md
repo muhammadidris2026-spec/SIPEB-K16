@@ -69,17 +69,23 @@ Ini adalah **karakteristik data sintetis**, bukan bukti empiris atau hubungan se
 
 ## 5. Fixture uji terpisah (bukan bagian 30 record)
 
-`data/test_fixture_invalid.csv` berisi 11 record yang **sengaja** tidak lengkap atau
+`data/test_fixture_invalid.csv` berisi 13 record yang **sengaja** tidak lengkap atau
 tidak valid. File ini tidak dicampur dengan dataset utama, dan kolom `expected_status`
-menyatakan status yang seharusnya.
+menyatakan status yang seharusnya. Id memakai `TRIP-9xx` agar formatnya sah dan
+statusnya hanya ditentukan oleh kasus yang diuji.
 
 | Kasus | Status yang diharapkan |
 |---|---|
-| jarak `NA`, volume kosong, kondisi kosong | `DATA_INCOMPLETE` |
+| jarak `NA`, volume kosong, kondisi kosong (`TRIP-901`–`903`) | `DATA_INCOMPLETE` |
 | jarak 0, volume 0, jarak negatif | `INVALID` |
 | jarak > 1000 km, volume > 200 liter | `INVALID` |
 | kondisi `macet`, kondisi `lancar` (huruf kecil) | `INVALID` |
-| `TRIP-001` duplikat bila digabung dengan dataset utama | `INVALID` |
+| jarak `abc` (bukan angka) | `INVALID` |
+| id `TRIP-12` (format salah) | `INVALID` |
+| `TRIP-001` duplikat bila digabung dengan dataset utama (sendirian: `VALID`) | `INVALID` / ditolak |
+
+Fixture diperbarui di tahap 04 (id `FIX-xxx` diganti `TRIP-9xx`, ditambah 2 kasus).
+Dataset utama tidak berubah.
 
 Data kosong tidak pernah diganti dengan angka 0.
 

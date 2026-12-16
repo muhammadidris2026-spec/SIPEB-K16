@@ -1,7 +1,7 @@
 # PROGRESS — SIPEB-K16
 
-**Terakhir diperbarui:** 2026-12-16 — Tahap 03 selesai (generator 30 data sintetis C++17); tidak melanjutkan ke tahap 04.  
-**Model:** Tahap 01–02: Big Pickle melalui OpenCode. Tahap 03: Claude (Anthropic), karena Big Pickle dan model gratis OpenCode lain terkena limit; dasar dan kronologi di §7.  
+**Terakhir diperbarui:** 2026-12-16 — Tahap 04 selesai (pointer, linked list manual, CRUD, load CSV); tidak melanjutkan ke tahap 05.  
+**Model:** Tahap 01–02: Big Pickle melalui OpenCode. Tahap 03–04: Claude (Anthropic), karena Big Pickle dan model gratis OpenCode lain terkena limit; dasar dan kronologi di §7.  
 **Lingkungan kerja:** `/workspaces/SIPEB-K16` (workspace/OpenCode). Status kuota GitHub Codespaces dan GitHub Pages **tidak diverifikasi** pada tahap ini.
 
 ## 1. Status 12 tahap
@@ -11,7 +11,7 @@
 | 01 | `01_analisis_spesifikasi.md` | **SELESAI** | `PROJECT_SPEC.md`, `AGENTS.md`, dan `PROGRESS.md` dibuat; tidak ada kode aplikasi. Bukti di §2–§4 lama. |
 | 02 | `02_desain_ipo_flowchart.md` | **SELESAI** | `docs/design.md` dibuat (IPO keseluruhan + M1/M2, pseudocode, struktur `Candidate`/`Node`/stack, menu, validasi/error handling, aturan ranking, 6 flowchart Mermaid, analisis kompleksitas). Tidak ada source code aplikasi. Bukti di §2–§4. |
 | 03 | `03_generator_30_data_cpp17.md` | **SELESAI** | `tools/generate_data.cpp`, `data/dataset_synthetic.csv` (30 record, seed 42), `data/test_fixture_invalid.csv`, `docs/data_dictionary.md`, `.gitignore`. Compile tanpa warning, 30 baris data, hasil reproducible. Bukti di §8. Dikerjakan dengan Claude (lihat §7). |
-| 04 | `04_pointer_linked_list_crud.md` | BELUM DIMULAI | `NOT RUN`. |
+| 04 | `04_pointer_linked_list_crud.md` | **SELESAI** | `struct Candidate`, `struct Node`, `DaftarTrip` (linked list manual), CRUD, validasi status, load CSV; 82 uji PASS, AddressSanitizer/UBSan 0 error. Bukti di §9. Dikerjakan dengan Claude (lihat §7). |
 | 05 | `05_sort_search_callstack.md` | BELUM DIMULAI | `NOT RUN`. |
 | 06 | `06_implementasi_m1.md` | BELUM DIMULAI | `NOT RUN`. |
 | 07 | `07_implementasi_m2.md` | BELUM DIMULAI | `NOT RUN`. |
@@ -50,6 +50,20 @@
 | `AGENTS.md` | Diperbarui | Menambah §7 pengecualian model tahap 03. |
 | `PROGRESS.md` | Diperbarui | Status tahap 03, §7 kendala, §8 bukti. |
 
+### Tahap 04
+
+| File | Aksi | Isi singkat |
+|---|---|---|
+| `src/candidate.h` | Dibuat | `enum class Status`, `struct Candidate` (data mentah, status, alasan, field skor untuk tahap 06–08). |
+| `src/validasi.h/.cpp` | Dibuat | Aturan status §7: format id `TRIP-NNN`, nilai kosong → `DATA_INCOMPLETE` (disimpan NaN, bukan 0), angka tak terbaca / di luar (0,1000] km / (0,200] L / kondisi tak dikenal → `INVALID`. |
+| `src/linked_list.h/.cpp` | Dibuat | `struct Node { Candidate data; Node* next; }` dan `DaftarTrip` dengan `head_`/`tail_`: tambah belakang (tolak duplikat), cari, ubah, hapus awal/tengah/akhir, jumlah, hitung ulang, kosongkan, tampil, ambil alih. Copy dilarang untuk mencegah double free. |
+| `src/csv_loader.h/.cpp` | Dibuat | `muatCsv()`: header wajib, baris dengan jumlah kolom salah / id kosong / id duplikat ditolak utuh dengan nomor baris; baris lain dimuat dengan statusnya. |
+| `tests/test_tahap04.cpp` | Dibuat | 82 uji: list kosong, satu node, banyak node, hapus semua posisi, duplikat, tidak ditemukan, ubah via pointer, validasi status, load 30 record, fixture, baris rusak, file tidak ada/kosong/header salah, ambil alih. |
+| `Makefile` | Dibuat | Target `data`, `test04`, `memcheck`, `clean`; binary di `build/`. |
+| `docs/linked_list_notes.md` | Dibuat | Pointer, alamat konseptual, traversal, CRUD, hapus tiga posisi, pencegahan error memori, kompleksitas. |
+| `tools/generate_data.cpp`, `data/test_fixture_invalid.csv`, `docs/data_dictionary.md` | Diubah | Id fixture `FIX-xxx` → `TRIP-9xx` (agar format id sah dan status hanya ditentukan kasus uji), tambah kasus jarak `abc` dan id `TRIP-12`. **Dataset utama tidak berubah** (hash sama). |
+| `.gitignore` | Diubah | Tambah `build/`. |
+
 Tidak ada file `.cpp`, `.h`, `.js`, `.html`, `.css`, `.csv`, atau dataset yang dibuat/diubah pada tahap 01–02. Tidak ada commit atau push oleh AI; commit dan push dilakukan anggota kelompok.
 
 ## 3. Perintah yang dijalankan dan hasil aktual
@@ -82,7 +96,7 @@ Tidak ada file `.cpp`, `.h`, `.js`, `.html`, `.css`, `.csv`, atau dataset yang d
 3. **Batas simulasi buatan:** `jarak ≤ 1000 km` dan `volume ≤ 200 L` ditetapkan sebagai asumsi untuk aturan `INVALID`, bukan standar nyata; perlu tinjauan pada tahap validasi.
 4. **PUBLISH_BLOCKED:** belum ada persetujuan eksplisit untuk repository publik/GitHub Pages; tidak ada push atau aktivasi Pages.
 5. **NOT VERIFIED:** kuota Codespaces gratis dan status akses gratis tidak diperiksa secara terpisah; tidak ada tindakan berbayar. Tidak ada indikasi limit Big Pickle pada sesi ini, dan tidak ada model/fallback lain yang dipakai.
-6. **Tahap 04–12 belum dimulai.** Diperlukan instruksi eksplisit dari pengguna untuk melanjutkan.
+6. **Tahap 05–12 belum dimulai.** Diperlukan instruksi eksplisit dari pengguna untuk melanjutkan.
 7. **Konsistensi tie-break:** `05_sort_search_callstack.md` menyebut tie-break `M1` menurun "kecuali spesifikasi resmi proyek menyatakan aturan berbeda"; `PROJECT_SPEC.md` FR-11 dan `docs/design.md` §8 memakai `M2` menurun. Tahap 05 harus mengikuti salah satu secara konsisten dan mencatat alasannya.
 
 ## 6. Langkah berikutnya
@@ -114,3 +128,28 @@ Pembagian peran tahap 03: Claude menulis kode dan dokumen, lalu menjalankan comp
 | `git status --short` | Hanya file baru tahap 03; binary `generate_data` tidak muncul (tercakup `.gitignore`). |
 
 Seluruh data tidak dicetak ke terminal. Pengujian parsing dataset oleh program utama: `NOT RUN` (tahap 04).
+
+## 9. Bukti tahap 04 (dijalankan di Codespace `fantastic spork`)
+
+| Perintah | Hasil aktual |
+|---|---|
+| `rm -rf build && make test04` | **PASS** — compile `-std=c++17 -Wall -Wextra -pedantic` tanpa warning; `Ringkasan: 82 PASS, 0 FAIL`. |
+| `make memcheck` (`-fsanitize=address,undefined`, `detect_leaks=1`) | **PASS** — 82 PASS, 0 FAIL; tidak ada laporan AddressSanitizer, LeakSanitizer, atau UBSan; exit 0. |
+| `make data` lalu `sha256sum data/*.csv` | Dataset utama tetap `2340722f71ffe42e899d42820b8448034d60c43188f77fc924f4088e7e2b3549`; fixture baru `6c8ba0871041a10cb56972b58640fa4fd2286d41f3192438f7f2669ec3134c5c`. |
+
+Cakupan uji yang diminta prompt 04:
+
+| Kasus | Hasil |
+|---|---|
+| List kosong (cari/ubah/hapus/tampil/kosongkan) | PASS |
+| Satu node (head == tail, hapus → kosong) | PASS |
+| Banyak node, hapus awal/tengah/akhir/semua, `tail_` diperbarui | PASS |
+| Id duplikat ditolak, data lama tidak tertimpa | PASS |
+| Id tidak ditemukan (cari/ubah/hapus) | PASS |
+| Ubah lewat pointer: alamat node sama, nilai baru tersimpan | PASS |
+| Load 30 record: 30 VALID, urutan file dipertahankan | PASS |
+| Fixture: 13 record, status sesuai `expected_status` (3 DATA_INCOMPLETE, 9 INVALID, TRIP-001 VALID bila sendirian) | PASS |
+| Baris rusak (kolom kurang/lebih, id kosong, duplikat) ditolak utuh dengan nomor baris | PASS |
+| File tidak ada / kosong / header salah → gagal, list kosong | PASS |
+
+Catatan: uji memakai folder `build/` untuk berkas sementara; jalankan lewat `make test04` dari root repo. Program menu utama: `NOT RUN` (tahap 08).

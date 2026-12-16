@@ -221,16 +221,18 @@ bool tulisFixture(const std::string& path) {
         return false;
     }
     out << "id_trip,jarak_km,volume_liter,kondisi,data_origin,expected_status,catatan\n";
-    out << "FIX-001,NA,5.20,sedang,SYNTHETIC_FIXTURE,DATA_INCOMPLETE,jarak kosong (NA)\n";
-    out << "FIX-002,45.0,,Lancar,SYNTHETIC_FIXTURE,DATA_INCOMPLETE,volume kosong\n";
-    out << "FIX-003,30.0,3.10,,SYNTHETIC_FIXTURE,DATA_INCOMPLETE,kondisi kosong\n";
-    out << "FIX-004,0.0,2.00,padat,SYNTHETIC_FIXTURE,INVALID,jarak nol\n";
-    out << "FIX-005,25.0,0.00,berat,SYNTHETIC_FIXTURE,INVALID,volume nol (cegah bagi nol)\n";
-    out << "FIX-006,1500.0,90.00,Lancar,SYNTHETIC_FIXTURE,INVALID,jarak > 1000 km\n";
-    out << "FIX-007,60.0,250.00,sedang,SYNTHETIC_FIXTURE,INVALID,volume > 200 liter\n";
-    out << "FIX-008,-12.0,1.50,padat,SYNTHETIC_FIXTURE,INVALID,jarak negatif\n";
-    out << "FIX-009,40.0,3.50,macet,SYNTHETIC_FIXTURE,INVALID,kondisi tidak dikenal\n";
-    out << "FIX-010,40.0,3.50,lancar,SYNTHETIC_FIXTURE,INVALID,ejaan kondisi salah (huruf kecil)\n";
+    out << "TRIP-901,NA,5.20,sedang,SYNTHETIC_FIXTURE,DATA_INCOMPLETE,jarak kosong (NA)\n";
+    out << "TRIP-902,45.0,,Lancar,SYNTHETIC_FIXTURE,DATA_INCOMPLETE,volume kosong\n";
+    out << "TRIP-903,30.0,3.10,,SYNTHETIC_FIXTURE,DATA_INCOMPLETE,kondisi kosong\n";
+    out << "TRIP-904,0.0,2.00,padat,SYNTHETIC_FIXTURE,INVALID,jarak nol\n";
+    out << "TRIP-905,25.0,0.00,berat,SYNTHETIC_FIXTURE,INVALID,volume nol (cegah bagi nol)\n";
+    out << "TRIP-906,1500.0,90.00,Lancar,SYNTHETIC_FIXTURE,INVALID,jarak > 1000 km\n";
+    out << "TRIP-907,60.0,250.00,sedang,SYNTHETIC_FIXTURE,INVALID,volume > 200 liter\n";
+    out << "TRIP-908,-12.0,1.50,padat,SYNTHETIC_FIXTURE,INVALID,jarak negatif\n";
+    out << "TRIP-909,40.0,3.50,macet,SYNTHETIC_FIXTURE,INVALID,kondisi tidak dikenal\n";
+    out << "TRIP-910,40.0,3.50,lancar,SYNTHETIC_FIXTURE,INVALID,ejaan kondisi salah (huruf kecil)\n";
+    out << "TRIP-911,abc,3.50,sedang,SYNTHETIC_FIXTURE,INVALID,jarak bukan angka\n";
+    out << "TRIP-12,40.0,3.50,sedang,SYNTHETIC_FIXTURE,INVALID,format id salah\n";
     out << "TRIP-001,50.0,4.00,Lancar,SYNTHETIC_FIXTURE,INVALID,id duplikat bila digabung dataset utama\n";
     return static_cast<bool>(out);
 }
