@@ -1,6 +1,6 @@
 # PROGRESS — SIPEB-K16
 
-**Terakhir diperbarui:** 2026-12-16 — Tahap 01 selesai, tidak melanjutkan ke tahap 02.  
+**Terakhir diperbarui:** 2026-12-16 — Tahap 02 selesai (desain IPO/flowchart); tidak melanjutkan ke tahap 03.  
 **Model:** Big Pickle melalui OpenCode (satu-satunya model yang digunakan).  
 **Lingkungan kerja:** `/workspaces/SIPEB-K16` (workspace/OpenCode). Status kuota GitHub Codespaces dan GitHub Pages **tidak diverifikasi** pada tahap ini.
 
@@ -8,8 +8,8 @@
 
 | Tahap | File prompt | Status | Bukti / catatan |
 |---:|---|---|---|
-| 01 | `01_analisis_spesifikasi.md` | **SELESAI** | `PROJECT_SPEC.md`, `AGENTS.md`, dan `PROGRESS.md` dibuat; tidak ada kode aplikasi. Bukti di §2–§4. |
-| 02 | `02_desain_ipo_flowchart.md` | BELUM DIMULAI | Sesuai instruksi: tahap 01 saja. Tidak dibaca/dikerjakan. |
+| 01 | `01_analisis_spesifikasi.md` | **SELESAI** | `PROJECT_SPEC.md`, `AGENTS.md`, dan `PROGRESS.md` dibuat; tidak ada kode aplikasi. Bukti di §2–§4 lama. |
+| 02 | `02_desain_ipo_flowchart.md` | **SELESAI** | `docs/design.md` dibuat (IPO keseluruhan + M1/M2, pseudocode, struktur `Candidate`/`Node`/stack, menu, validasi/error handling, aturan ranking, 6 flowchart Mermaid, analisis kompleksitas). Tidak ada source code aplikasi. Bukti di §2–§4. |
 | 03 | `03_generator_30_data_cpp17.md` | BELUM DIMULAI | `NOT RUN`. |
 | 04 | `04_pointer_linked_list_crud.md` | BELUM DIMULAI | `NOT RUN`. |
 | 05 | `05_sort_search_callstack.md` | BELUM DIMULAI | `NOT RUN`. |
@@ -21,15 +21,24 @@
 | 11 | `11_validasi_sensitivitas.md` | BELUM DIMULAI | `NOT RUN`. |
 | 12 | `12_dokumentasi_demo_audit.md` | BELUM DIMULAI | `NOT RUN`. `WEB_DEMO_URL.txt` belum dibuat; tidak ada URL yang diklaim aktif. |
 
-## 2. File dibuat / diubah pada tahap 01
+## 2. File dibuat / diubah
+
+### Tahap 01
 
 | File | Aksi | Isi singkat |
 |---|---|---|
-| `PROJECT_SPEC.md` | Dibuat (228 baris saat diverifikasi) | Masalah, tujuan, aktor, ruanglingkup/non-fitur, FR-01…FR-15, NFR-01…NFR-09, IPO, tabel indikator K16 utuh, asumsi §6, status record §7, peta 6 materi RPS, risiko, AC-01…AC-10. |
+| `PROJECT_SPEC.md` | Dibuat (228 baris saat diverifikasi) | Masalah, tujuan, aktor, ruang lingkup/non-fitur, FR-01…FR-15, NFR-01…NFR-09, IPO, tabel indikator K16 utuh, asumsi §6, status record §7, peta 6 materi RPS, risiko, AC-01…AC-10. |
 | `AGENTS.md` | Dibuat (45 baris saat diverifikasi) | Aturan urutan prompt, Big Pickle + FULL STOP, larangan biaya, aturan C++17/manual, kejujuran hasil, izin publikasi, batas tahap 01. |
-| `PROGRESS.md` | Dibuat (file ini) | Catatan status 12 tahap, bukti aktual, hasil, dan masalah terbuka. |
+| `PROGRESS.md` | Dibuat | Catatan status 12 tahap, bukti aktual, hasil, dan masalah terbuka. |
 
-Tidak ada file `.cpp`, `.h`, `.js`, `.html`, `.css`, `.csv`, atau dataset yang dibuat/diubah. Tidak ada commit atau push.
+### Tahap 02
+
+| File | Aksi | Isi singkat |
+|---|---|---|
+| `docs/design.md` | Dibuat | IPO keseluruhan + IPO M1/M2; struktur `Candidate`/`Node`/ActionStack; pseudocode alur utama, validasi, hitung skor/call stack, Selection Sort, Linear Search, stack LIFO; menu; validasi/error handling; aturan ranking; 6 flowchart Mermaid (alur utama, validasi, hitung skor, sorting, searching, penyimpanan/riwayat); analisis kompleksitas; catatan asumsi §6. |
+| `PROGRESS.md` | Diperbarui | Menambahkan status/bukti tahap 02. |
+
+Tidak ada file `.cpp`, `.h`, `.js`, `.html`, `.css`, `.csv`, atau dataset yang dibuat/diubah pada tahap 01–02. Tidak ada commit atau push.
 
 ## 3. Perintah yang dijalankan dan hasil aktual
 
