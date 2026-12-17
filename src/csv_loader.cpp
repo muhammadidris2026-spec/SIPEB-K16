@@ -1,15 +1,35 @@
 // src/csv_loader.cpp
 #include "csv_loader.h"
 
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
 #include <fstream>
+#include <iomanip>
+#include <sstream>
 
 #include "validasi.h"
 
-std::vector<std::string> pecahCsv(const std::string& baris) {
-    std::vector<std::string> kolom;
+bool pecahCsvKetat(const std::string& baris, std::vector<std::string>& kolom) {
+    kolom.clear();
     std::string sekarang;
-    for (char ch : baris) {
-        if (ch == ',') {
+    bool dalamKutip = false;
+    for (std::size_t i = 0; i < baris.size(); ++i) {
+        char ch = baris[i];
+        if (dalamKutip) {
+            if (ch == '"') {
+                if (i + 1 < baris.size() && baris[i + 1] == '"') {
+                    sekarang += '"';  // "" di dalam kutip = satu tanda kutip
+                    ++i;
+                } else {
+                    dalamKutip = false;
+                }
+            } else {
+                sekarang += ch;
+            }
+        } else if (ch == '"' && sekarang.empty()) {
+            dalamKutip = true;
+        } else if (ch == ',') {
             kolom.push_back(sekarang);
             sekarang.clear();
         } else if (ch != '\r') {
@@ -17,7 +37,53 @@ std::vector<std::string> pecahCsv(const std::string& baris) {
         }
     }
     kolom.push_back(sekarang);
+    return !dalamKutip;  // kutip tidak ditutup = baris rusak
+}
+
+std::vector<std::string> pecahCsv(const std::string& baris) {
+    std::vector<std::string> kolom;
+    pecahCsvKetat(baris, kolom);
     return kolom;
+}
+
+std::string kutipCsv(const std::string& nilai) {
+    bool perlu = false;
+    for (char ch : nilai) {
+        if (ch == ',' || ch == '"' || ch == '\n' || ch == '\r') {
+            perlu = true;
+            break;
+        }
+    }
+    if (!perlu && !nilai.empty() && (nilai.front() == ' ' || nilai.back() == ' ')) {
+        perlu = true;
+    }
+    if (!perlu) {
+        return nilai;
+    }
+    std::string hasil = "\"";
+    for (char ch : nilai) {
+        if (ch == '"') hasil += '"';
+        hasil += ch;
+    }
+    hasil += '"';
+    return hasil;
+}
+
+std::string angkaCsv(double v, const std::string& teksAsli) {
+    if (std::isfinite(v)) {
+        // Teks terpendek yang dibaca kembali menjadi double yang persis sama.
+        for (int presisi = 15; presisi <= 17; ++presisi) {
+            std::ostringstream ss;
+            ss << std::setprecision(presisi) << v;
+            if (std::strtod(ss.str().c_str(), nullptr) == v) {
+                return ss.str();
+            }
+        }
+    }
+    if (!teksAsli.empty() && !nilaiKosong(teksAsli)) {
+        return teksAsli;  // nilai tak terbaca (mis. "abc") disimpan apa adanya
+    }
+    return "NA";
 }
 
 namespace {
@@ -63,7 +129,12 @@ LaporanMuat muatCsv(const std::string& path, DaftarTrip& tujuan) {
             continue;  // baris kosong diabaikan
         }
         ++lap.baris_data;
-        std::vector<std::string> kolom = pecahCsv(baris);
+        std::vector<std::string> kolom;
+        if (!pecahCsvKetat(baris, kolom)) {
+            ++lap.ditolak;
+            lap.pesan.push_back("baris " + std::to_string(nomor) + ": tanda kutip tidak ditutup -> ditolak");
+            continue;
+        }
         if (kolom.size() != header.size()) {
             ++lap.ditolak;
             lap.pesan.push_back("baris " + std::to_string(nomor) + ": jumlah kolom " +
@@ -102,5 +173,60 @@ LaporanMuat muatCsv(const std::string& path, DaftarTrip& tujuan) {
         }
     }
     lap.berhasil = true;
+    return lap;
+}
+
+bool simpanCsv(const std::string& path, const DaftarTrip& daftar, std::string& error) {
+    error.clear();
+    const std::string sementara = path + ".tmp";
+    {
+        std::ofstream out(sementara, std::ios::trunc);
+        if (!out) {
+            error = "tidak bisa menulis " + sementara;
+            return false;
+        }
+        out << "id_trip,jarak_km,volume_liter,kondisi,status\n";
+        for (Node* p = daftar.kepala(); p != nullptr; p = p->next) {
+            const Candidate& c = p->data;
+            out << kutipCsv(c.id_trip) << ',' << kutipCsv(angkaCsv(c.jarak_km, c.teks_jarak)) << ','
+                << kutipCsv(angkaCsv(c.volume_liter, c.teks_volume)) << ',' << kutipCsv(c.kondisi) << ','
+                << statusKeTeks(c.status) << '\n';
+        }
+        out.flush();
+        if (!out) {
+            error = "gagal menulis isi " + sementara;
+            out.close();
+            std::remove(sementara.c_str());
+            return false;
+        }
+    }
+    // Ganti file tujuan hanya setelah file sementara lengkap.
+    if (std::rename(sementara.c_str(), path.c_str()) != 0) {
+        error = "gagal mengganti " + path;
+        std::remove(sementara.c_str());
+        return false;
+    }
+    return true;
+}
+
+LaporanMuat muatTransaksional(const std::string& path, DaftarTrip& aktif) {
+    DaftarTrip sementara;
+    LaporanMuat lap = muatCsv(path, sementara);
+    if (!lap.berhasil) {
+        lap.pesan.push_back("muat dibatalkan: data aktif tidak diubah");
+        return lap;
+    }
+    if (lap.ditolak > 0) {
+        lap.berhasil = false;
+        lap.pesan.push_back("muat dibatalkan: " + std::to_string(lap.ditolak) +
+                            " baris rusak/duplikat; data aktif tidak diubah");
+        return lap;
+    }
+    if (lap.dimuat == 0) {
+        lap.berhasil = false;
+        lap.pesan.push_back("muat dibatalkan: file tidak berisi record; data aktif tidak diubah");
+        return lap;
+    }
+    aktif.ambilAlihDari(sementara);
     return lap;
 }

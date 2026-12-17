@@ -53,6 +53,43 @@ bool DaftarTrip::ubah(const std::string& id_lama, const Candidate& data_baru) {
     return true;
 }
 
+int DaftarTrip::posisi(const std::string& id_trip) const {
+    int i = 0;
+    for (Node* p = head_; p != nullptr; p = p->next) {
+        if (p->data.id_trip == id_trip) {
+            return i;
+        }
+        ++i;
+    }
+    return -1;
+}
+
+bool DaftarTrip::sisipkan(int pos, const Candidate& data) {
+    if (cariNode(data.id_trip) != nullptr) {
+        return false;
+    }
+    if (pos <= 0 || head_ == nullptr) {
+        Node* baru = new Node{data, head_};
+        head_ = baru;
+        if (tail_ == nullptr) {
+            tail_ = baru;
+        }
+        ++jumlah_;
+        return true;
+    }
+    if (pos >= jumlah_) {
+        return tambahBelakang(data);
+    }
+    Node* sebelum = head_;
+    for (int i = 1; i < pos; ++i) {
+        sebelum = sebelum->next;  // aman: pos < jumlah_
+    }
+    Node* baru = new Node{data, sebelum->next};
+    sebelum->next = baru;
+    ++jumlah_;
+    return true;
+}
+
 bool DaftarTrip::hapus(const std::string& id_trip) {
     Node* sebelum = nullptr;
     Node* p = head_;

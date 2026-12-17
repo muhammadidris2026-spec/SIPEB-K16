@@ -10,9 +10,12 @@
 #include <string>
 
 #include "linked_list.h"
+#include "riwayat.h"
 
 // Path dataset utama (dibuat oleh `make data`).
 const char* const PATH_DATASET_DEFAULT = "data/dataset_synthetic.csv";
+// Path simpan default (Tahap 09). Berbeda dari dataset agar dataset asli tidak tertimpa.
+const char* const PATH_SIMPAN_DEFAULT = "data/data_tersimpan.csv";
 
 // ----------------------------- Pembaca input -------------------------------
 // Semua fungsi mengembalikan false bila EOF (input habis). Pemanggil wajib
@@ -46,9 +49,12 @@ class Aplikasi {
 public:
     Aplikasi(std::istream& in, std::ostream& out);
 
-    // Memuat CSV ke data aktif. Data lama dipertahankan bila file gagal dibuka
-    // atau header salah. Mengembalikan true bila data aktif diganti.
+    // Memuat CSV ke data aktif secara transaksional (muatTransaksional).
+    // Data lama dipertahankan bila ada error apa pun. true bila data aktif diganti.
     bool muat(const std::string& path);
+
+    // Menyimpan data aktif ke CSV (simpanCsv). true bila berhasil.
+    bool simpan(const std::string& path);
 
     // Loop menu sampai pilih 0 (Keluar) atau EOF. Mengembalikan jumlah
     // perintah menu yang dijalankan.
@@ -56,6 +62,7 @@ public:
 
     DaftarTrip& data() { return data_; }
     bool skorTerkini() const { return skor_terkini_; }
+    StackAksi& riwayat() { return riwayat_; }
 
     // Satu langkah tiap menu (publik agar bisa diuji langsung).
     void menuTambah();
@@ -68,15 +75,18 @@ public:
     void menuRiwayat();
     void menuSimpan();
     void menuMuat();
+    void menuUndo();
 
 private:
     void tampilkanMenu();
     void tandaiDataBerubah();
     void pastikanSkorTerkini();
+    void catatAksi(const Aksi& a);
 
     std::istream& in_;
     std::ostream& out_;
     DaftarTrip data_;
+    StackAksi riwayat_;
     bool skor_terkini_;
     bool input_habis_;
 };

@@ -28,6 +28,11 @@ struct Candidate {
     double jarak_km = 0.0;      // NaN bila kosong / bukan angka
     double volume_liter = 0.0;  // NaN bila kosong / bukan angka
     std::string kondisi;
+    // Teks asli jarak/volume dari CSV/menu (Tahap 09). Dipakai saat simpan bila
+    // nilainya tidak terbaca (mis. "abc"), agar status INVALID tetap sama
+    // setelah simpan-muat. Kosong bila record dibuat langsung dari angka.
+    std::string teks_jarak;
+    std::string teks_volume;
 
     // Status validasi (PROJECT_SPEC.md §7).
     Status status = Status::INVALID;

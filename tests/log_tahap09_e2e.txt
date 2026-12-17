@@ -1,0 +1,164 @@
+Dimuat dari data/dataset_synthetic.csv: 30 record (VALID 30, DATA_INCOMPLETE 0, INVALID 0), baris ditolak 0.
+
+=== SIPEB-K16: Pemantauan Efisiensi Bahan Bakar ===
+ 1. Tambah record      2. Tampil data       3. Ubah record
+ 4. Hapus record       5. Hitung skor       6. Ranking
+ 7. Cari               8. Riwayat aksi      9. Simpan CSV
+10. Muat CSV          11. Undo aksi        0. Keluar
+Pilih menu (0-11): Riwayat kosong.
+
+=== SIPEB-K16: Pemantauan Efisiensi Bahan Bakar ===
+ 1. Tambah record      2. Tampil data       3. Ubah record
+ 4. Hapus record       5. Hitung skor       6. Ranking
+ 7. Cari               8. Riwayat aksi      9. Simpan CSV
+10. Muat CSV          11. Undo aksi        0. Keluar
+Pilih menu (0-11): id_trip (contoh TRIP-031): jarak_km (atau NA): volume_liter (atau NA): kondisi (Lancar/sedang/padat/berat/NA): Ditambahkan TRIP-031 dengan status VALID. Skor perlu dihitung ulang.
+
+=== SIPEB-K16: Pemantauan Efisiensi Bahan Bakar ===
+ 1. Tambah record      2. Tampil data       3. Ubah record
+ 4. Hapus record       5. Hitung skor       6. Ranking
+ 7. Cari               8. Riwayat aksi      9. Simpan CSV
+10. Muat CSV          11. Undo aksi        0. Keluar
+Pilih menu (0-11): id_trip yang diubah: Data sekarang: jarak 96 km, volume 5.9 L, kondisi Lancar. Tekan Enter untuk mempertahankan nilai.
+jarak_km baru: volume_liter baru: kondisi baru: Diubah TRIP-005, status sekarang VALID. Skor perlu dihitung ulang.
+
+=== SIPEB-K16: Pemantauan Efisiensi Bahan Bakar ===
+ 1. Tambah record      2. Tampil data       3. Ubah record
+ 4. Hapus record       5. Hitung skor       6. Ranking
+ 7. Cari               8. Riwayat aksi      9. Simpan CSV
+10. Muat CSV          11. Undo aksi        0. Keluar
+Pilih menu (0-11): id_trip yang dihapus: Yakin hapus TRIP-010? (y/n): Dihapus TRIP-010. Sisa 30 record. Skor perlu dihitung ulang.
+
+=== SIPEB-K16: Pemantauan Efisiensi Bahan Bakar ===
+ 1. Tambah record      2. Tampil data       3. Ubah record
+ 4. Hapus record       5. Hitung skor       6. Ranking
+ 7. Cari               8. Riwayat aksi      9. Simpan CSV
+10. Muat CSV          11. Undo aksi        0. Keluar
+Pilih menu (0-11): Riwayat (3/50), teratas = aksi terbaru:
+  1. HAPUS TRIP-010   <- puncak (di-undo pertama)
+  2. UBAH TRIP-005
+  3. TAMBAH TRIP-031
+Gunakan menu 11 untuk membatalkan aksi teratas (LIFO).
+
+=== SIPEB-K16: Pemantauan Efisiensi Bahan Bakar ===
+ 1. Tambah record      2. Tampil data       3. Ubah record
+ 4. Hapus record       5. Hitung skor       6. Ranking
+ 7. Cari               8. Riwayat aksi      9. Simpan CSV
+10. Muat CSV          11. Undo aksi        0. Keluar
+Pilih menu (0-11): Undo HAPUS: TRIP-010 dikembalikan ke posisi semula. Sisa riwayat 2. Skor perlu dihitung ulang.
+
+=== SIPEB-K16: Pemantauan Efisiensi Bahan Bakar ===
+ 1. Tambah record      2. Tampil data       3. Ubah record
+ 4. Hapus record       5. Hitung skor       6. Ranking
+ 7. Cari               8. Riwayat aksi      9. Simpan CSV
+10. Muat CSV          11. Undo aksi        0. Keluar
+Pilih menu (0-11): Riwayat (2/50), teratas = aksi terbaru:
+  1. UBAH TRIP-005   <- puncak (di-undo pertama)
+  2. TAMBAH TRIP-031
+Gunakan menu 11 untuk membatalkan aksi teratas (LIFO).
+
+=== SIPEB-K16: Pemantauan Efisiensi Bahan Bakar ===
+ 1. Tambah record      2. Tampil data       3. Ubah record
+ 4. Hapus record       5. Hitung skor       6. Ranking
+ 7. Cari               8. Riwayat aksi      9. Simpan CSV
+10. Muat CSV          11. Undo aksi        0. Keluar
+Pilih menu (0-11): Path simpan (Enter = data/data_tersimpan.csv): Disimpan 31 record ke build/e2e09_simpan.csv.
+
+=== SIPEB-K16: Pemantauan Efisiensi Bahan Bakar ===
+ 1. Tambah record      2. Tampil data       3. Ubah record
+ 4. Hapus record       5. Hitung skor       6. Ranking
+ 7. Cari               8. Riwayat aksi      9. Simpan CSV
+10. Muat CSV          11. Undo aksi        0. Keluar
+Pilih menu (0-11): Path CSV (Enter = data/dataset_synthetic.csv): Gagal memuat tidak_ada.csv. Data aktif tidak diubah.
+  file tidak bisa dibuka: tidak_ada.csv
+  muat dibatalkan: data aktif tidak diubah
+
+=== SIPEB-K16: Pemantauan Efisiensi Bahan Bakar ===
+ 1. Tambah record      2. Tampil data       3. Ubah record
+ 4. Hapus record       5. Hitung skor       6. Ranking
+ 7. Cari               8. Riwayat aksi      9. Simpan CSV
+10. Muat CSV          11. Undo aksi        0. Keluar
+Pilih menu (0-11): Path CSV (Enter = data/dataset_synthetic.csv): Dimuat dari data/test_fixture_invalid.csv: 13 record (VALID 1, DATA_INCOMPLETE 3, INVALID 9), baris ditolak 0.
+  baris 2: TRIP-901 DATA_INCOMPLETE (jarak_km kosong)
+  baris 3: TRIP-902 DATA_INCOMPLETE (volume_liter kosong)
+  baris 4: TRIP-903 DATA_INCOMPLETE (kondisi kosong)
+  baris 5: TRIP-904 INVALID (jarak_km di luar batas (0, 1000])
+  baris 6: TRIP-905 INVALID (volume_liter di luar batas (0, 200])
+  baris 7: TRIP-906 INVALID (jarak_km di luar batas (0, 1000])
+  baris 8: TRIP-907 INVALID (volume_liter di luar batas (0, 200])
+  baris 9: TRIP-908 INVALID (jarak_km di luar batas (0, 1000])
+  baris 10: TRIP-909 INVALID (kondisi tidak dikenal)
+  baris 11: TRIP-910 INVALID (kondisi tidak dikenal)
+  baris 12: TRIP-911 INVALID (jarak_km bukan angka hingga)
+  baris 13: TRIP-12 INVALID (id_trip kosong atau format bukan TRIP-NNN)
+
+=== SIPEB-K16: Pemantauan Efisiensi Bahan Bakar ===
+ 1. Tambah record      2. Tampil data       3. Ubah record
+ 4. Hapus record       5. Hitung skor       6. Ranking
+ 7. Cari               8. Riwayat aksi      9. Simpan CSV
+10. Muat CSV          11. Undo aksi        0. Keluar
+Pilih menu (0-11): Riwayat kosong.
+
+=== SIPEB-K16: Pemantauan Efisiensi Bahan Bakar ===
+ 1. Tambah record      2. Tampil data       3. Ubah record
+ 4. Hapus record       5. Hitung skor       6. Ranking
+ 7. Cari               8. Riwayat aksi      9. Simpan CSV
+10. Muat CSV          11. Undo aksi        0. Keluar
+Pilih menu (0-11): Path CSV (Enter = data/dataset_synthetic.csv): Dimuat dari build/e2e09_simpan.csv: 31 record (VALID 31, DATA_INCOMPLETE 0, INVALID 0), baris ditolak 0.
+
+=== SIPEB-K16: Pemantauan Efisiensi Bahan Bakar ===
+ 1. Tambah record      2. Tampil data       3. Ubah record
+ 4. Hapus record       5. Hitung skor       6. Ranking
+ 7. Cari               8. Riwayat aksi      9. Simpan CSV
+10. Muat CSV          11. Undo aksi        0. Keluar
+Pilih menu (0-11): Skenario K16 | seed 42 | target 12.0 km/L (asumsi simulasi)
+Record: 31 (VALID 31, DATA_INCOMPLETE 0, INVALID 0)
+Formula: S = 0.50*M1 + 0.50*M2 | M1 = 50% jarak + 30% volume + 20% kondisi | M2 = 40% efisiensi + 40% konsumsi + 20% deviasi
+id_trip     jarak_km    volume_L  kondisi status           alasan
+TRIP-001       178.9       14.47  Lancar  VALID            
+TRIP-002        23.8        2.86  padat   VALID            
+TRIP-003        41.0        2.64  Lancar  VALID            
+TRIP-004        23.1        2.73  padat   VALID            
+TRIP-005        96.0       12.00  padat   VALID            
+TRIP-006        49.2        4.16  sedang  VALID            
+TRIP-007        13.1        1.64  berat   VALID            
+TRIP-008        32.5        4.13  berat   VALID            
+TRIP-009        58.2        4.35  sedang  VALID            
+TRIP-010        38.8        3.55  padat   VALID            
+TRIP-011       160.4       11.89  Lancar  VALID            
+TRIP-012        63.9        4.15  Lancar  VALID            
+TRIP-013        41.9        2.92  Lancar  VALID            
+TRIP-014       116.6        9.36  sedang  VALID            
+TRIP-015        28.0        2.47  padat   VALID            
+TRIP-016        53.7        4.08  Lancar  VALID            
+TRIP-017        73.7        5.51  Lancar  VALID            
+TRIP-018        14.3        1.90  padat   VALID            
+TRIP-019       103.3        7.68  sedang  VALID            
+TRIP-020       110.9        9.31  sedang  VALID            
+TRIP-021        38.2        3.17  sedang  VALID            
+TRIP-022        83.6        6.72  Lancar  VALID            
+TRIP-023        12.3        2.24  berat   VALID            
+TRIP-024        11.5        1.17  berat   VALID            
+TRIP-025       104.2        9.32  sedang  VALID            
+TRIP-026        37.9        4.31  berat   VALID            
+TRIP-027        56.2        6.03  padat   VALID            
+TRIP-028       169.1       10.89  Lancar  VALID            
+TRIP-029        77.0        7.82  sedang  VALID            
+TRIP-030        49.2        4.16  sedang  VALID            
+TRIP-031        85.0        7.20  Lancar  VALID            
+Jumlah node: 31
+Skor belum dihitung untuk data ini (menu 5).
+
+=== SIPEB-K16: Pemantauan Efisiensi Bahan Bakar ===
+ 1. Tambah record      2. Tampil data       3. Ubah record
+ 4. Hapus record       5. Hitung skor       6. Ranking
+ 7. Cari               8. Riwayat aksi      9. Simpan CSV
+10. Muat CSV          11. Undo aksi        0. Keluar
+Pilih menu (0-11): Tidak ada aksi untuk di-undo (riwayat kosong).
+
+=== SIPEB-K16: Pemantauan Efisiensi Bahan Bakar ===
+ 1. Tambah record      2. Tampil data       3. Ubah record
+ 4. Hapus record       5. Hitung skor       6. Ranking
+ 7. Cari               8. Riwayat aksi      9. Simpan CSV
+10. Muat CSV          11. Undo aksi        0. Keluar
+Pilih menu (0-11): Keluar. Terima kasih.

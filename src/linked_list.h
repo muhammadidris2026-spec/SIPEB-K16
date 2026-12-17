@@ -38,6 +38,13 @@ public:
     // DELETE: hapus node ber-id (awal, tengah, atau akhir). false bila tidak ada.
     bool hapus(const std::string& id_trip);
 
+    // Posisi (0 = head) node ber-id, atau -1 bila tidak ada. Linear O(n).
+    int posisi(const std::string& id_trip) const;
+
+    // Sisipkan node baru di posisi pos (0 = depan; pos >= jumlah = belakang).
+    // false bila id sudah ada. Dipakai undo hapus agar urutan kembali seperti semula.
+    bool sisipkan(int pos, const Candidate& data);
+
     // Jumlah node (dihitung saat tambah/hapus, dicek ulang oleh hitungUlang()).
     int jumlah() const;
 

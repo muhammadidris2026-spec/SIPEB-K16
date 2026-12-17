@@ -32,7 +32,6 @@ TRIP-031
 TRIP-032
 y
 8
-9
 10
 data/test_fixture_invalid.csv
 6

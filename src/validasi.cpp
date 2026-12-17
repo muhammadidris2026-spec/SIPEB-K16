@@ -57,6 +57,9 @@ Candidate buatCandidate(const std::string& id,
     c.jarak_km = NaN;
     c.volume_liter = NaN;
 
+    c.teks_jarak = jarakTeks;
+    c.teks_volume = volumeTeks;
+
     // 1) id
     if (id.empty() || !formatIdValid(id)) {
         c.status = Status::INVALID;

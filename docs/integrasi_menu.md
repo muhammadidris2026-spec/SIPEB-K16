@@ -46,9 +46,10 @@ belum terkini, sehingga ranking tidak pernah memakai skor basi.
 | 5 | Hitung skor | M1, M2, S + catatan max==min / fallback stratum + daftar record yang dikecualikan |
 | 6 | Ranking | Selection Sort manual (S ↓, M2 ↓, id ↑), hanya VALID, alasan record lain tidak masuk |
 | 7 | Cari | Linear search id (menampilkan jumlah node diperiksa) atau kondisi |
-| 8 | Riwayat aksi | **Tahap 09** (stack LIFO manual). Di tahap 08 menu menampilkan pesan belum tersedia. |
-| 9 | Simpan CSV | **Tahap 09** (simpan transaksional). Di tahap 08 menu menampilkan pesan belum tersedia. |
-| 10 | Muat CSV | `muatCsv` ke list sementara; data aktif hanya diganti bila berhasil |
+| 8 | Riwayat aksi | Stack LIFO manual (tahap 09, lihat `docs/stack_filehandling.md`) |
+| 9 | Simpan CSV | Simpan transaksional (tahap 09) |
+| 10 | Muat CSV | Muat transaksional (tahap 09): data aktif hanya diganti bila seluruh file sah |
+| 11 | Undo aksi | Pop stack riwayat (tahap 09) |
 | 0 | Keluar | |
 
 Aplikasi: `./build/sipeb [--jejak] [path.csv]`. Opsi `--jejak` mencetak jejak call stack, contohnya
@@ -61,7 +62,7 @@ Semua input dibaca per baris (`std::getline`), sehingga tidak ada sisa karakter 
 | Kasus | Perilaku |
 |---|---|
 | Pilihan menu bukan angka (`abc`, `12x`) | Ditolak, diminta ulang |
-| Pilihan di luar 0–10 (`42`, `-3`) | Ditolak, diminta ulang |
+| Pilihan di luar 0–11 (`42`, `-3`) | Ditolak, diminta ulang |
 | String kosong pada field wajib | Ditolak; untuk data yang memang tidak diketahui ketik `NA` → `DATA_INCOMPLETE` |
 | Jarak/volume bukan angka | Ditolak, diminta ulang |
 | Angka di luar batas simulasi (mis. 1500 km) | Diterima sebagai record `INVALID` dengan alasan, tidak masuk ranking |
@@ -78,6 +79,6 @@ Semua input dibaca per baris (`std::getline`), sehingga tidak ada sisa karakter 
 
 ## 6. Keterbatasan
 
-- Riwayat/undo dan simpan CSV baru dikerjakan pada tahap 09.
+- Riwayat/undo dan simpan CSV ditambahkan pada tahap 09 (`docs/stack_filehandling.md`).
 - Skor hanya bermakna di dalam satu dataset/skenario; jangan dibandingkan lintas kelompok.
 - Skor jarak konstan 50 (asumsi §6.1) sehingga tidak memengaruhi urutan, hanya nilai absolut M1 dan S.

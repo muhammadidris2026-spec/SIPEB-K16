@@ -193,12 +193,12 @@ int main() {
             "6\n"                                   // ranking ulang
             "4\nTRIP-033\nn\n"                      // batal hapus
             "4\nTRIP-033\ny\n"                      // hapus
-            "8\n9\n"                                // riwayat/simpan (tahap 09)
+            "8\n"                                   // riwayat (tahap 09: stack)
             "2\n"                                   // tampil
             "0\n";
         int perintah = 0, akhir = 0;
         std::string o = jalankanSkrip(DATASET, skrip, &perintah, &akhir);
-        cek(perintah == 16, "e2e: 16 perintah menu dijalankan");
+        cek(perintah == 15, "e2e: 15 perintah menu dijalankan");
         cek(akhir == 32, "e2e: 30 + 3 tambah - 1 hapus = 32 record");
         cek(ada(o, "Skor akhir dihitung untuk 30 record VALID"), "e2e: hitung skor 30 VALID");
         cek(ada(o, "   1  TRIP-005"), "e2e: ranking menampilkan TRIP-005 di posisi 1");
@@ -212,7 +212,7 @@ int main() {
         cek(ada(o, "Diubah TRIP-031, status sekarang VALID"), "e2e: ubah record");
         cek(ada(o, "Record: 33 (VALID 31, DATA_INCOMPLETE 1, INVALID 1)"), "e2e: header hitung status setelah tambah");
         cek(ada(o, "Batal hapus") && ada(o, "Dihapus TRIP-033"), "e2e: hapus dengan konfirmasi");
-        cek(ada(o, "Tahap 09"), "e2e: riwayat/simpan dinyatakan belum tersedia");
+        cek(ada(o, "Riwayat ("), "e2e: menu riwayat menampilkan stack aksi");
         cek(ada(o, "Keluar."), "e2e: keluar normal");
     }
     {

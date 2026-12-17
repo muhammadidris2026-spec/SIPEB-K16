@@ -1,7 +1,7 @@
 # PROGRESS — SIPEB-K16
 
-**Terakhir diperbarui:** 2026-12-17 — Tahap 08 selesai (skor akhir + menu); tidak melanjutkan ke tahap 09.  
-**Model:** Tahap 01–02: Big Pickle melalui OpenCode. Tahap 03–08: Claude (Anthropic), karena Big Pickle dan model gratis OpenCode lain terkena limit; dasar dan kronologi di §7.  
+**Terakhir diperbarui:** 2026-12-17 — Tahap 09 selesai (stack, undo, simpan/muat CSV); tidak melanjutkan ke tahap 10.  
+**Model:** Tahap 01–02: Big Pickle melalui OpenCode. Tahap 03–09: Claude (Anthropic), karena Big Pickle dan model gratis OpenCode lain terkena limit; dasar dan kronologi di §7.  
 **Lingkungan kerja:** `/workspaces/SIPEB-K16` (workspace/OpenCode). Status kuota GitHub Codespaces dan GitHub Pages **tidak diverifikasi** pada tahap ini.
 
 ## 1. Status 12 tahap
@@ -16,7 +16,7 @@
 | 06 | `06_implementasi_m1.md` | **SELESAI** | Fungsi terpisah per indikator M1 (jarak 50, volume COST pada v_eq per stratum, kondisi 100/75/50/25), normalisasi BENEFIT/COST + max==min → 50, M1 presisi penuh; 42 uji PASS termasuk contoh manual TRIP-006 (M1 = 58.7479849083). Bukti di §11. Dikerjakan dengan Claude (lihat §7). |
 | 07 | `07_implementasi_m2.md` | **SELESAI** | Efisiensi km/L (BENEFIT), konsumsi L/100 km (COST), deviasi terhadap target 12.0 km/L (COST); penjaga bagi nol; target ≤ 0 ditolak; 36 uji PASS termasuk contoh manual TRIP-006 (M2 = 75.4733851707). Bukti di §12. Dikerjakan dengan Claude (lihat §7). |
 | 08 | `08_integrasi_menu_ranking.md` | **SELESAI** | Skor akhir `S = 0.50M1 + 0.50M2` hanya untuk VALID; aplikasi console `build/sipeb` dengan menu tambah/tampil/ubah/hapus/hitung/ranking/cari/riwayat/simpan/muat/keluar; validasi input nonangka, di luar menu, kosong, EOF, list kosong; 55 uji PASS (unit + e2e), e2e 30 record dicatat di `tests/log_tahap08_e2e.txt`. Menu riwayat dan simpan baru berupa pesan, implementasinya tahap 09. Bukti di §13. Dikerjakan dengan Claude (lihat §7). |
-| 09 | `09_stack_filehandling.md` | BELUM DIMULAI | `NOT RUN`. |
+| 09 | `09_stack_filehandling.md` | **SELESAI** | Stack manual array kapasitas 50 (push/pop/peek/isEmpty/isFull, overflow & underflow ditolak); riwayat TAMBAH/UBAH/HAPUS + undo LIFO (menu 8 dan 11, hapus dikembalikan ke posisi semula); simpan CSV transaksional (`.tmp` lalu rename, escaping kutip, angka round-trip persis); muat transaksional (data aktif hanya diganti bila seluruh file sah); 59 uji PASS termasuk round-trip dataset/fixture. Bukti di §14. Dikerjakan dengan Claude (lihat §7). |
 | 10 | `10_pengujian.md` | BELUM DIMULAI | `NOT RUN`. |
 | 11 | `11_validasi_sensitivitas.md` | BELUM DIMULAI | `NOT RUN`. |
 | 12 | `12_dokumentasi_demo_audit.md` | BELUM DIMULAI | `NOT RUN`. `WEB_DEMO_URL.txt` belum dibuat; tidak ada URL yang diklaim aktif. |
@@ -104,6 +104,22 @@
 | `docs/integrasi_menu.md` | Dibuat | Formula skor akhir, alur hitung, tabel menu ↔ materi, validasi input, bukti, keterbatasan. |
 | `Makefile` | Diubah | Tambah `src/skor_akhir.cpp`, `src/menu.cpp`; target `test08`, `app`, `run`, `e2e08`; `memcheck` tahap 04–08 + aplikasi e2e. |
 
+### Tahap 09
+
+| File | Aksi | Isi singkat |
+|---|---|---|
+| `src/riwayat.h/.cpp` | Dibuat | `StackAksi` (array 50, `push`/`pop`/`peek`/`isEmpty`/`isFull`/`size`/`kosongkan`/`tampil`), `struct Aksi` (jenis, id, data sebelum, posisi), `undoAksi()`. |
+| `src/csv_loader.h/.cpp` | Diubah | `pecahCsvKetat()` (field berkutip, deteksi kutip tidak ditutup), `kutipCsv()`, `angkaCsv()` (teks terpendek yang round-trip persis), `simpanCsv()` transaksional, `muatTransaksional()`. |
+| `src/linked_list.h/.cpp` | Diubah | Tambah `posisi()` dan `sisipkan(pos, data)` untuk undo hapus. |
+| `src/candidate.h`, `src/validasi.cpp` | Diubah | Field `teks_jarak`/`teks_volume` (teks asli) agar nilai tak terbaca seperti `abc` tetap `INVALID` setelah simpan-muat. |
+| `src/menu.h/.cpp` | Diubah | Menu 8 riwayat, 9 simpan (default `data/data_tersimpan.csv`, konfirmasi bila menimpa dataset asli), 10 muat transaksional, 11 undo; tambah/ubah/hapus dicatat ke stack; riwayat dikosongkan setelah muat. |
+| `tests/test_tahap09.cpp` | Dibuat | 59 uji: stack LIFO/overflow/underflow, undo 3 jenis, sisipkan, escaping, round-trip dataset/fixture/id aneh, 7 kasus muat gagal, error tulis, e2e menu. |
+| `tests/input_tahap09_e2e.txt`, `tests/log_tahap09_e2e.txt` | Dibuat | Input skrip dan log aplikasi nyata (`make e2e09`). |
+| `tests/test_tahap08.cpp`, `tests/input_tahap08_e2e.txt` | Diubah | Disesuaikan karena menu 8/9 tidak lagi berupa pesan dan menu 9 kini meminta path (baris `9` dihapus dari input e2e tahap 08). Log tahap 08 yang sudah di-commit tidak diubah. |
+| `docs/stack_filehandling.md` | Dibuat | Stack manual, undo, perbedaan stack data aplikasi vs call stack runtime, format simpan, aturan muat transaksional, tabel error, round-trip. |
+| `docs/integrasi_menu.md` | Diubah | Tabel menu diperbarui (menu 8–11). |
+| `Makefile` | Diubah | Tambah `src/riwayat.cpp`; target `test09`, `e2e09`; `memcheck` tahap 04–09 + e2e 08 dan 09. |
+
 Tidak ada file `.cpp`, `.h`, `.js`, `.html`, `.css`, `.csv`, atau dataset yang dibuat/diubah pada tahap 01–02. Tidak ada commit atau push oleh AI; commit dan push dilakukan anggota kelompok.
 
 ## 3. Perintah yang dijalankan dan hasil aktual
@@ -136,9 +152,9 @@ Tidak ada file `.cpp`, `.h`, `.js`, `.html`, `.css`, `.csv`, atau dataset yang d
 3. **Batas simulasi buatan:** `jarak ≤ 1000 km` dan `volume ≤ 200 L` ditetapkan sebagai asumsi untuk aturan `INVALID`, bukan standar nyata; perlu tinjauan pada tahap validasi.
 4. **PUBLISH_BLOCKED:** belum ada persetujuan eksplisit untuk repository publik/GitHub Pages; tidak ada push atau aktivasi Pages.
 5. **NOT VERIFIED:** kuota Codespaces gratis dan status akses gratis tidak diperiksa secara terpisah; tidak ada tindakan berbayar. Tidak ada indikasi limit Big Pickle pada sesi ini, dan tidak ada model/fallback lain yang dipakai.
-6. **Tahap 09–12 belum dimulai.** Diperlukan instruksi eksplisit dari pengguna untuk melanjutkan.
+6. **Tahap 10–12 belum dimulai.** Diperlukan instruksi eksplisit dari pengguna untuk melanjutkan.
 7. **Konsistensi tie-break:** `05_sort_search_callstack.md` menyebut tie-break `M1` menurun "kecuali spesifikasi resmi proyek menyatakan aturan berbeda"; `PROJECT_SPEC.md` FR-11 dan `docs/design.md` §8 memakai `M2` menurun. **Diputuskan di tahap 05:** dipakai `M2` menurun, karena prompt 05 sendiri mengizinkan aturan dari spesifikasi proyek dan FR-11 serta `docs/design.md` §8 sudah menetapkan M2. Alasan dicatat di `docs/algorithm_notes.md` §2.1.
-8. **Menu riwayat (8) dan simpan (9)** sudah ada di menu tahap 08 tetapi baru menampilkan pesan "belum tersedia"; stack LIFO manual dan simpan CSV transaksional dikerjakan di tahap 09.
+8. **Menu riwayat (8) dan simpan (9)** sudah ada di menu tahap 08 tetapi baru menampilkan pesan "belum tersedia"; stack LIFO manual dan simpan CSV transaksional dikerjakan di tahap 09. **Selesai di tahap 09.**
 
 ## 6. Langkah berikutnya
 
@@ -279,3 +295,25 @@ Skor akhir S dan menu utama: `NOT RUN` (tahap 08).
 | EOF di menu utama dan di tengah sub-menu | PASS (keluar rapi, tanpa infinite loop) |
 | List kosong | PASS (pesan jelas di semua menu) |
 | End-to-end 30 record | PASS (hitung 30 VALID; ranking 1 = TRIP-005 S 80.96, terakhir = TRIP-023 S 15.00; tambah 3, ubah 1, hapus 1) |
+
+## 14. Bukti tahap 09 (dijalankan di Codespace `fantastic spork`)
+
+| Perintah | Hasil aktual |
+|---|---|
+| `rm -rf build && make build/test_tahap04 … build/test_tahap09 build/sipeb` | **PASS** — compile tanpa warning/error. |
+| `make test09` | **PASS** — `Ringkasan: 59 PASS, 0 FAIL`. |
+| `make test04` … `test08` (regresi) | **PASS** — 82, 35, 42, 36, 55 PASS. |
+| `make e2e09` | **PASS** — aplikasi berjalan sampai menu 0; log 164 baris di `tests/log_tahap09_e2e.txt`. |
+| `make memcheck` | **PASS** — tahap 04–09 + aplikasi e2e 08 dan 09 di bawah ASan/UBSan; tidak ada laporan error/leak. |
+| `make larangan` | **PASS** — tidak ada `std::stack` dan larangan lain di `src/`. |
+
+| Kasus yang diminta prompt 09 | Hasil |
+|---|---|
+| Stack manual push/pop/peek/isEmpty + overflow | PASS (kapasitas 50; push ke-51 ditolak, isi utuh; pop kosong ditolak) |
+| Riwayat/undo dengan LIFO nyata | PASS (TAMBAH → UBAH → HAPUS di-undo dengan urutan HAPUS → UBAH → TAMBAH; hapus kembali ke posisi semula) |
+| Save/load CSV dengan escaping konsisten | PASS (koma dan kutip dalam field; header tetap; angka round-trip persis) |
+| Load transactional | PASS (struktur sementara; data aktif diganti hanya bila seluruh file sah) |
+| File tidak ditemukan, kosong, rusak, field kurang, ID duplikat | PASS (7 kasus; data aktif 30 record tidak berubah; nomor baris dilaporkan) |
+| Error tulis | PASS (folder tidak ada → error, file lama tetap; `.tmp` tidak tertinggal) |
+| Round-trip save/load | PASS (dataset 30, fixture 13, record khusus; simpan ulang = file identik) |
+| Penjelasan stack data vs call stack | `docs/stack_filehandling.md` §3 |

@@ -204,9 +204,25 @@ void Aplikasi::pastikanSkorTerkini() {
     }
 }
 
+void Aplikasi::catatAksi(const Aksi& a) {
+    if (!riwayat_.push(a)) {
+        out_ << "Peringatan: riwayat penuh (" << StackAksi::KAPASITAS
+             << " aksi). Aksi tetap dilakukan tetapi tidak bisa di-undo.\n";
+    }
+}
+
+bool Aplikasi::simpan(const std::string& path) {
+    std::string error;
+    if (!simpanCsv(path, data_, error)) {
+        out_ << "Gagal menyimpan: " << error << ". File lama (bila ada) tidak berubah.\n";
+        return false;
+    }
+    out_ << "Disimpan " << data_.jumlah() << " record ke " << path << ".\n";
+    return true;
+}
+
 bool Aplikasi::muat(const std::string& path) {
-    DaftarTrip sementara;
-    LaporanMuat lap = muatCsv(path, sementara);
+    LaporanMuat lap = muatTransaksional(path, data_);
     if (!lap.berhasil) {
         out_ << "Gagal memuat " << path << ". Data aktif tidak diubah.\n";
         for (std::size_t i = 0; i < lap.pesan.size(); ++i) {
@@ -214,8 +230,8 @@ bool Aplikasi::muat(const std::string& path) {
         }
         return false;
     }
-    data_.ambilAlihDari(sementara);
     tandaiDataBerubah();
+    riwayat_.kosongkan();  // riwayat milik dataset lama tidak berlaku lagi
     out_ << "Dimuat dari " << path << ": " << lap.dimuat << " record (VALID " << lap.valid
          << ", DATA_INCOMPLETE " << lap.data_incomplete << ", INVALID " << lap.invalid
          << "), baris ditolak " << lap.ditolak << ".\n";
@@ -230,7 +246,7 @@ void Aplikasi::tampilkanMenu() {
          << " 1. Tambah record      2. Tampil data       3. Ubah record\n"
          << " 4. Hapus record       5. Hitung skor       6. Ranking\n"
          << " 7. Cari               8. Riwayat aksi      9. Simpan CSV\n"
-         << "10. Muat CSV           0. Keluar\n";
+         << "10. Muat CSV          11. Undo aksi        0. Keluar\n";
 }
 
 int Aplikasi::jalankan() {
@@ -238,7 +254,7 @@ int Aplikasi::jalankan() {
     while (true) {
         tampilkanMenu();
         int pilihan = -1;
-        if (!bacaPilihan(in_, out_, "Pilih menu (0-10): ", 0, 10, pilihan)) {
+        if (!bacaPilihan(in_, out_, "Pilih menu (0-11): ", 0, 11, pilihan)) {
             out_ << "Input habis (EOF). Program selesai.\n";
             return perintah;
         }
@@ -258,6 +274,7 @@ int Aplikasi::jalankan() {
             case 8: menuRiwayat(); break;
             case 9: menuSimpan(); break;
             case 10: menuMuat(); break;
+            case 11: menuUndo(); break;
             default: break;  // tidak terjadi: rentang sudah dicek
         }
         if (input_habis_) {
@@ -286,6 +303,10 @@ void Aplikasi::menuTambah() {
         return;
     }
     tandaiDataBerubah();
+    Aksi a;
+    a.jenis = JenisAksi::TAMBAH;
+    a.id_trip = c.id_trip;
+    catatAksi(a);
     out_ << "Ditambahkan " << c.id_trip << " dengan status " << statusKeTeks(c.status);
     if (!c.alasan_status.empty()) {
         out_ << " (" << c.alasan_status << ")";
@@ -332,11 +353,16 @@ void Aplikasi::menuUbah() {
     if (volume.empty()) volume = angkaKeTeks(lama->volume_liter);
     if (kondisi.empty()) kondisi = lama->kondisi.empty() ? "NA" : lama->kondisi;
     Candidate baru = buatCandidate(id, jarak, volume, kondisi);
+    Aksi a;
+    a.jenis = JenisAksi::UBAH;
+    a.id_trip = id;
+    a.sebelum = *lama;  // salin sebelum node ditimpa
     if (!data_.ubah(id, baru)) {
         out_ << "Gagal mengubah " << id << ".\n";
         return;
     }
     tandaiDataBerubah();
+    catatAksi(a);
     out_ << "Diubah " << id << ", status sekarang " << statusKeTeks(baru.status);
     if (!baru.alasan_status.empty()) {
         out_ << " (" << baru.alasan_status << ")";
@@ -361,8 +387,14 @@ void Aplikasi::menuHapus() {
         out_ << "Batal hapus.\n";
         return;
     }
+    Aksi a;
+    a.jenis = JenisAksi::HAPUS;
+    a.id_trip = id;
+    a.posisi = data_.posisi(id);
+    a.sebelum = data_.cariNode(id)->data;
     data_.hapus(id);
     tandaiDataBerubah();
+    catatAksi(a);
     out_ << "Dihapus " << id << ". Sisa " << data_.jumlah() << " record. Skor perlu dihitung ulang.\n";
 }
 
@@ -457,11 +489,49 @@ void Aplikasi::menuCari() {
 }
 
 void Aplikasi::menuRiwayat() {
-    out_ << "Riwayat aksi (stack LIFO manual) belum tersedia: dikerjakan pada Tahap 09.\n";
+    riwayat_.tampil(out_);
+    if (!riwayat_.isEmpty()) {
+        out_ << "Gunakan menu 11 untuk membatalkan aksi teratas (LIFO).\n";
+    }
+}
+
+void Aplikasi::menuUndo() {
+    std::string pesan;
+    if (undoAksi(riwayat_, data_, pesan)) {
+        tandaiDataBerubah();
+        out_ << pesan << " Sisa riwayat " << riwayat_.size() << ". Skor perlu dihitung ulang.\n";
+    } else {
+        out_ << pesan << "\n";
+    }
 }
 
 void Aplikasi::menuSimpan() {
-    out_ << "Simpan CSV (transaksional) belum tersedia: dikerjakan pada Tahap 09.\n";
+    if (data_.kosong()) {
+        out_ << "Data kosong, tidak ada yang disimpan.\n";
+        return;
+    }
+    std::string path;
+    out_ << "Path simpan (Enter = " << PATH_SIMPAN_DEFAULT << "): ";
+    if (!bacaBaris(in_, path)) {
+        out_ << "\n";
+        input_habis_ = true;
+        return;
+    }
+    if (path.empty()) {
+        path = PATH_SIMPAN_DEFAULT;
+    }
+    if (path == PATH_DATASET_DEFAULT) {
+        bool ya = false;
+        if (!bacaYaTidak(in_, out_, "Ini dataset asli seed 42. Timpa? (y/n): ", ya)) {
+            input_habis_ = true;
+            return;
+        }
+        if (!ya) {
+            out_ << "Batal simpan.\n";
+            return;
+        }
+    }
+    simpan(path);
 }
 
 void Aplikasi::menuMuat() {
