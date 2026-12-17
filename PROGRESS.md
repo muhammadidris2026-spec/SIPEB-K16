@@ -1,7 +1,7 @@
 # PROGRESS — SIPEB-K16
 
-**Terakhir diperbarui:** 2026-12-17 — Tahap 11 selesai (validator, statistik, sensitivitas WHAT-IF); tidak melanjutkan ke tahap 12.  
-**Model:** Tahap 01–02: Big Pickle melalui OpenCode. Tahap 03–11: Claude (Anthropic), karena Big Pickle dan model gratis OpenCode lain terkena limit; dasar dan kronologi di §7.  
+**Terakhir diperbarui:** 2026-12-17 — Tahap 12: dokumentasi, audit, demo web, dan uji paritas selesai; publikasi GitHub Pages menunggu persetujuan (lihat §17).  
+**Model:** Tahap 01–02: Big Pickle melalui OpenCode. Tahap 03–12: Claude (Anthropic), karena Big Pickle dan model gratis OpenCode lain terkena limit; dasar dan kronologi di §7.  
 **Lingkungan kerja:** `/workspaces/SIPEB-K16` (workspace/OpenCode). Status kuota GitHub Codespaces dan GitHub Pages **tidak diverifikasi** pada tahap ini.
 
 ## 1. Status 12 tahap
@@ -19,7 +19,7 @@
 | 09 | `09_stack_filehandling.md` | **SELESAI** | Stack manual array kapasitas 50 (push/pop/peek/isEmpty/isFull, overflow & underflow ditolak); riwayat TAMBAH/UBAH/HAPUS + undo LIFO (menu 8 dan 11, hapus dikembalikan ke posisi semula); simpan CSV transaksional (`.tmp` lalu rename, escaping kutip, angka round-trip persis); muat transaksional (data aktif hanya diganti bila seluruh file sah); 59 uji PASS termasuk round-trip dataset/fixture. Bukti di §14. Dikerjakan dengan Claude (lihat §7). |
 | 10 | `10_pengujian.md` | **SELESAI** | Test plan 55 kasus (dataset, validasi & batas, list, M1/M2/S, sort/search, stack, simpan/muat, menu) dengan tabel actual yang ditulis otomatis ke `docs/hasil_uji_tahap10.md`; `make cleanbuild` dengan `-Werror` PASS; defect D-01 (`parseAngka` menerima heksadesimal & spasi) ditemukan lalu diperbaiki tanpa mengubah formula; regresi tahap 04–09 PASS. Uji paritas web `NOT RUN` (folder `web/` belum ada). Bukti di §15. Dikerjakan dengan Claude (lihat §7). |
 | 11 | `11_validasi_sensitivitas.md` | **SELESAI** | Validator C++17 `tools/validator.cpp` (17 cek: header, 30 record, kolom, tipe, format desimal, origin, seed, ID unik/format, rentang, kategori, status, bagi nol, unit, batas efisiensi, skor [0,100], rekonstruksi baseline); statistik deskriptif & frekuensi; hubungan variabel ditandai karakteristik sintetis; outlier Tukey; 8 skenario WHAT-IF (bobot & target) tanpa mengubah baseline; `docs/validation_report.md` ditulis otomatis. Validator menolak fixture rusak dan file id duplikat (exit 1). Bukti di §16. Dikerjakan dengan Claude (lihat §7). |
-| 12 | `12_dokumentasi_demo_audit.md` | BELUM DIMULAI | `NOT RUN`. `WEB_DEMO_URL.txt` belum dibuat; tidak ada URL yang diklaim aktif. |
+| 12 | `12_dokumentasi_demo_audit.md` | **SEBAGIAN** | README, laporan teknis, panduan demo, pemetaan RPS, audit secret/biaya, demo web `web/` + salinan `docs/`, `TEST_PARITY.md` (7 vector, 91 baris identik), `make final` PASS. **Belum:** repository public + GitHub Pages menunggu persetujuan eksplisit semua anggota; `WEB_DEMO_URL.txt` = `NOT VERIFIED`. Bukti di §17. Dikerjakan dengan Claude (lihat §7). |
 
 ## 2. File dibuat / diubah
 
@@ -140,6 +140,21 @@
 | `tests/log_tahap11.txt` | Dibuat oleh program | Log ringkas validator. |
 | `Makefile` | Diubah | Target `validate`, `test11` (uji positif dan negatif validator); `cleanbuild` ikut membangun validator; `memcheck` ikut validator. |
 
+### Tahap 12
+
+| File | Aksi | Isi singkat |
+|---|---|---|
+| `README.md` | Ditulis ulang | Tujuan, akses demo untuk dosen, fitur, kebutuhan, build/run Codespaces, struktur folder, dataset, troubleshooting, catatan pengerjaan. |
+| `docs/laporan_teknis.md` | Dibuat | Masalah, kebutuhan, IPO + flowchart, struktur data, formula, generator, enam materi, implementasi, uji, validasi, keterbatasan, kendala/solusi/alternatif. |
+| `docs/panduan_demo.md` | Dibuat | Skenario demo ± 10 menit dengan input menu yang sudah dicoba. |
+| `docs/pemetaan_rps.md` | Dibuat | Enam materi RPS → file, fungsi, bukti uji. |
+| `web/index.html`, `web/style.css`, `web/app.js`, `web/sipeb_core.js`, `web/data.js` | Dibuat | Demo web statis; `sipeb_core.js` = port rumus C++17; `data.js` dibuat dari `data/*.csv`. |
+| `docs/index.html`, `docs/style.css`, `docs/app.js`, `docs/sipeb_core.js`, `docs/data.js`, `docs/.nojekyll` | Dibuat oleh `make web` | Salinan demo untuk GitHub Pages (folder `/docs`). |
+| `tools/parity.cpp`, `tools/parity.js` | Dibuat | 7 test vector paritas C++17 vs web. |
+| `tools/buat_data_js.js`, `tools/audit.sh` | Dibuat | Pembuat `web/data.js`; audit secret, data pribadi, dependency/layanan eksternal. |
+| `TEST_PARITY.md`, `WEB_DEMO_URL.txt`, `tests/log_parity.txt` | Dibuat | Dokumentasi dan hasil paritas; status URL. |
+| `Makefile`, `.gitignore` | Diubah | Target `parity`, `web`, `audit`, `final`; abaikan `data/data_tersimpan.csv`. |
+
 Tidak ada file `.cpp`, `.h`, `.js`, `.html`, `.css`, `.csv`, atau dataset yang dibuat/diubah pada tahap 01–02. Tidak ada commit atau push oleh AI; commit dan push dilakukan anggota kelompok.
 
 ## 3. Perintah yang dijalankan dan hasil aktual
@@ -172,7 +187,7 @@ Tidak ada file `.cpp`, `.h`, `.js`, `.html`, `.css`, `.csv`, atau dataset yang d
 3. **Batas simulasi buatan:** `jarak ≤ 1000 km` dan `volume ≤ 200 L` ditetapkan sebagai asumsi untuk aturan `INVALID`, bukan standar nyata; perlu tinjauan pada tahap validasi.
 4. **PUBLISH_BLOCKED:** belum ada persetujuan eksplisit untuk repository publik/GitHub Pages; tidak ada push atau aktivasi Pages.
 5. **NOT VERIFIED:** kuota Codespaces gratis dan status akses gratis tidak diperiksa secara terpisah; tidak ada tindakan berbayar. Tidak ada indikasi limit Big Pickle pada sesi ini, dan tidak ada model/fallback lain yang dipakai.
-6. **Tahap 12 belum dimulai.** Diperlukan instruksi eksplisit dari pengguna untuk melanjutkan.
+6. **Publikasi tahap 12 belum selesai:** repository masih private dan GitHub Pages belum aktif sampai ada persetujuan eksplisit semua anggota (`PUBLISH_PENDING`). Diperlukan instruksi eksplisit dari pengguna untuk melanjutkan.
 7. **Konsistensi tie-break:** `05_sort_search_callstack.md` menyebut tie-break `M1` menurun "kecuali spesifikasi resmi proyek menyatakan aturan berbeda"; `PROJECT_SPEC.md` FR-11 dan `docs/design.md` §8 memakai `M2` menurun. **Diputuskan di tahap 05:** dipakai `M2` menurun, karena prompt 05 sendiri mengizinkan aturan dari spesifikasi proyek dan FR-11 serta `docs/design.md` §8 sudah menetapkan M2. Alasan dicatat di `docs/algorithm_notes.md` §2.1.
 8. **Menu riwayat (8) dan simpan (9)** sudah ada di menu tahap 08 tetapi baru menampilkan pesan "belum tersedia"; stack LIFO manual dan simpan CSV transaksional dikerjakan di tahap 09. **Selesai di tahap 09.**
 
@@ -377,3 +392,22 @@ Skor akhir S dan menu utama: `NOT RUN` (tahap 08).
 | Normalisasi, max=min, bagi nol, outlier, unit | §5 (semua skor dalam [0,100]; tidak ada max=min; 0 bagi nol; outlier volume TRIP-001; unit konsisten 30/30) |
 | Sensitivitas WHAT-IF terpisah | §6 (8 skenario, ρ 0.829–0.987; paling peka: M2 deviasi dominan) |
 | Tidak ada klaim empiris | Dinyatakan di kepala laporan dan §8 |
+
+## 17. Bukti tahap 12 (dijalankan di Codespace `fantastic spork`)
+
+| Perintah | Hasil aktual |
+|---|---|
+| `make web` | **PASS** — `web/data.js` dibuat dari CSV; 5 file demo disalin ke `docs/` dan identik (`cmp`). |
+| `make final` | **PASS** — cleanbuild `-Werror` 0 warning; uji 04–10 0 FAIL; validator data benar diterima dan data rusak ditolak; paritas identik; larangan PASS; audit PASS. |
+| `make parity` | **PASS** — C++17 91 baris, web JS 91 baris, identik. |
+| `make audit` | **PASS** — tidak ada token GitHub, kunci cloud/AI, private key, penugasan password/secret, email pribadi, file kredensial; demo web tanpa CDN/API eksternal; tanpa package.json/Dockerfile. |
+| `git remote -v` | `origin https://github.com/muhammadidris2026-spec/SIPEB-K16` |
+
+| Gerbang publikasi | Status |
+|---|---|
+| Autentikasi Git | Push tahap 01–11 berhasil dari Codespace dengan akun pemilik (`muhammadidris2026-spec`). Tidak ada token yang diminta atau disimpan. |
+| Persetujuan eksplisit publikasi (semua anggota) | **Belum** — `PUBLISH_PENDING`. |
+| Repository public | Belum (private). |
+| GitHub Pages | Belum aktif. |
+| `WEB_DEMO_URL.txt` | `NOT VERIFIED` |
+| Uji UI demo | PASS pada Chromium headless terhadap file lokal (lihat `TEST_PARITY.md`); uji URL publik tanpa login: `NOT RUN`. |

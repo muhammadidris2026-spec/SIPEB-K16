@@ -9,3 +9,6 @@ sipeb
 
 # Berkas sementara
 *.tmp
+
+# Hasil simpan demo (menu 9)
+data/data_tersimpan.csv

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SIPEB-K16 — Demo Pemantauan Efisiensi Bahan Bakar</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>SIPEB-K16 — Pemantauan Efisiensi Bahan Bakar</h1>
+    <p class="sub">Demo web statis UAS Algoritma Pemrograman, kelompok K16. Data <strong>sintetis</strong> (seed 42).</p>
+    <p class="note">Demo ini berjalan dengan JavaScript di browser. Ini <strong>bukan</strong> program C++17 yang dijalankan di server.
+      Implementasi utama dan pengujian ada di source C++17 di repository. Rumus di sini mencerminkan C++17 dan
+      diuji sama persis lewat <code>TEST_PARITY.md</code>. Formula dan bobot adalah rancangan simulasi, bukan standar resmi.</p>
+  </header>
+
+  <main>
+    <section id="skenario" class="kartu">
+      <h2>Skenario</h2>
+      <div id="info-skenario"></div>
+      <p class="rumus">S = 0.50·M1 + 0.50·M2 · M1 = 50% jarak (konstan 50) + 30% volume (L/100 km per kondisi) + 20% kondisi ·
+        M2 = 40% km/L + 40% L/100 km + 20% deviasi dari target</p>
+      <div class="baris-tombol">
+        <button id="btn-dataset">Muat dataset 30 record</button>
+        <button id="btn-fixture">Muat contoh data tidak valid</button>
+        <label class="tombol-file">Muat CSV dari file…<input type="file" id="file-csv" accept=".csv,text/csv"></label>
+        <button id="btn-unduh">Unduh CSV</button>
+      </div>
+      <div id="pesan-muat" class="pesan"></div>
+    </section>
+
+    <section id="crud" class="kartu">
+      <h2>Tambah / ubah / hapus record</h2>
+      <p class="kecil">Ketik <code>NA</code> bila nilai tidak diketahui (→ DATA_INCOMPLETE, bukan 0). Nilai di luar batas
+        (jarak (0, 1000] km, volume (0, 200] L) atau kondisi tak dikenal → INVALID.</p>
+      <form id="form-record" autocomplete="off">
+        <label>id_trip <input id="f-id" placeholder="TRIP-031"></label>
+        <label>jarak_km <input id="f-jarak" placeholder="85"></label>
+        <label>volume_liter <input id="f-volume" placeholder="7.2"></label>
+        <label>kondisi
+          <select id="f-kondisi">
+            <option>Lancar</option><option>sedang</option><option>padat</option><option>berat</option><option>NA</option>
+          </select>
+        </label>
+        <div class="baris-tombol">
+          <button type="button" id="btn-tambah">Tambah</button>
+          <button type="button" id="btn-ubah">Ubah (id sama)</button>
+          <button type="button" id="btn-hapus">Hapus id</button>
+          <button type="button" id="btn-undo">Undo aksi terakhir</button>
+        </div>
+      </form>
+      <div id="pesan-crud" class="pesan"></div>
+      <h3>Riwayat aksi (stack LIFO, kapasitas 50)</h3>
+      <ol id="riwayat" class="riwayat"></ol>
+    </section>
+
+    <section id="cari" class="kartu">
+      <h2>Cari (linear search)</h2>
+      <div class="baris-tombol">
+        <input id="c-id" placeholder="TRIP-006">
+        <button id="btn-cari-id">Cari id</button>
+        <select id="c-kondisi">
+          <option>Lancar</option><option>sedang</option><option>padat</option><option>berat</option>
+        </select>
+        <button id="btn-cari-kondisi">Cari kondisi</button>
+      </div>
+      <div id="hasil-cari" class="pesan"></div>
+    </section>
+
+    <section id="ranking" class="kartu">
+      <h2>Ranking (Selection Sort manual)</h2>
+      <p class="kecil">Hanya record VALID. Urutan: S menurun → bila seri M2 menurun → bila masih seri id_trip menaik.</p>
+      <div id="info-sort" class="kecil"></div>
+      <div class="gulir"><table id="tabel-ranking"></table></div>
+      <h3>Tidak masuk ranking</h3>
+      <div id="ditolak"></div>
+    </section>
+
+    <section id="data" class="kartu">
+      <h2>Data aktif dan skor komponen</h2>
+      <div class="gulir"><table id="tabel-data"></table></div>
+    </section>
+
+    <section id="jejak" class="kartu">
+      <h2>Jejak call stack (hitung skor → ranking)</h2>
+      <p class="kecil">Urutan masuk/keluar fungsi pada perhitungan terakhir. Keluar terbalik dari masuk (LIFO).</p>
+      <pre id="jejak-isi"></pre>
+    </section>
+  </main>
+
+  <footer>
+    <p>Source C++17, uji, dan dokumentasi: lihat repository SIPEB-K16. Demo ini tidak mengirim data ke server mana pun.</p>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="sipeb_core.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

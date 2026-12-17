@@ -13,6 +13,10 @@
 #   make cleanbuild -> rm build lalu compile semua dengan -Werror (0 warning wajib)
 #   make validate  -> validator tahap 11; tulis docs/validation_report.md + tests/log_tahap11.txt
 #   make test11    -> validator: dataset harus PASS, file rusak harus FAIL
+#   make parity    -> test vector C++17 vs logika web (node); log di tests/log_parity.txt
+#   make web       -> buat web/data.js dari data/*.csv lalu salin demo web ke docs/ (GitHub Pages)
+#   make audit     -> audit secret, data pribadi, dan layanan berbayar
+#   make final     -> cleanbuild + test + test11 + parity + larangan + audit (cek akhir tahap 12)
 #   make app       -> compile aplikasi console build/sipeb
 #   make run       -> compile + jalankan aplikasi (dataset default)
 #   make e2e08     -> jalankan aplikasi dengan input skrip, log ke tests/log_tahap08_e2e.txt
@@ -25,7 +29,7 @@ CXXFLAGS := -std=c++17 -Wall -Wextra -pedantic -Isrc
 SRC_LIB  := src/validasi.cpp src/linked_list.cpp src/csv_loader.cpp src/ranking.cpp src/skor.cpp \
             src/skor_akhir.cpp src/menu.cpp src/riwayat.cpp
 
-.PHONY: data test04 test05 test06 test07 test08 test09 test10 test11 validate test cleanbuild app run e2e08 e2e09 memcheck larangan clean
+.PHONY: data test04 test05 test06 test07 test08 test09 test10 test11 validate parity web audit final test cleanbuild app run e2e08 e2e09 memcheck larangan clean
 
 build:
 	mkdir -p build
@@ -98,9 +102,38 @@ test11: build/validator
 	@if ./build/validator build/v_dup.csv > /dev/null; then echo "validator id duplikat: FAIL (seharusnya ditolak)"; exit 1; \
 	else echo "validator id duplikat + kurang dari 30: PASS (ditolak, exit 1)"; fi
 
+build/parity: tools/parity.cpp $(SRC_LIB) src/*.h | build
+	$(CXX) $(CXXFLAGS) -Isrc tools/parity.cpp $(SRC_LIB) -o $@
+
+parity: build/parity
+	@./build/parity > build/parity_cpp.txt
+	@node tools/parity.js > build/parity_js.txt
+	@{ echo "C++17: $$(wc -l < build/parity_cpp.txt) baris, web JS: $$(wc -l < build/parity_js.txt) baris"; \
+	  if diff build/parity_cpp.txt build/parity_js.txt > build/parity_diff.txt; then echo "PARITY: PASS (identik)"; \
+	  else echo "PARITY: FAIL"; cat build/parity_diff.txt; fi; } | tee tests/log_parity.txt
+	@diff -q build/parity_cpp.txt build/parity_js.txt > /dev/null
+
+WEB_FILES := index.html style.css app.js sipeb_core.js data.js
+web:
+	node tools/buat_data_js.js
+	for f in $(WEB_FILES); do cp web/$$f docs/$$f; done
+	touch docs/.nojekyll
+	@for f in $(WEB_FILES); do cmp -s web/$$f docs/$$f || { echo "docs/$$f beda dengan web/$$f"; exit 1; }; done
+	@echo "web: PASS (docs/ siap untuk GitHub Pages)"
+
+audit:
+	@bash tools/audit.sh
+
+final: cleanbuild
+	@$(MAKE) --no-print-directory test
+	@$(MAKE) --no-print-directory test11
+	@$(MAKE) --no-print-directory parity
+	@$(MAKE) --no-print-directory larangan
+	@$(MAKE) --no-print-directory audit
+
 cleanbuild:
 	rm -rf build
-	$(MAKE) --no-print-directory CXXFLAGS="$(CXXFLAGS) -Werror" $(foreach t,$(UJI),build/test_tahap$(t)) build/sipeb build/generate_data build/validator
+	$(MAKE) --no-print-directory CXXFLAGS="$(CXXFLAGS) -Werror" $(foreach t,$(UJI),build/test_tahap$(t)) build/sipeb build/generate_data build/validator build/parity
 	@echo "cleanbuild: PASS (C++17, -Wall -Wextra -pedantic -Werror)"
 
 build/sipeb: src/main.cpp $(SRC_LIB) src/*.h | build
