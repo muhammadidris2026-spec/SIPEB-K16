@@ -11,10 +11,12 @@
 #   make test10    -> test plan tahap 10; tulis docs/hasil_uji_tahap10.md + tests/log_tahap10.txt
 #   make test      -> jalankan semua uji tahap 04-10
 #   make cleanbuild -> rm build lalu compile semua dengan -Werror (0 warning wajib)
+#   make validate  -> validator tahap 11; tulis docs/validation_report.md + tests/log_tahap11.txt
+#   make test11    -> validator: dataset harus PASS, file rusak harus FAIL
 #   make app       -> compile aplikasi console build/sipeb
 #   make run       -> compile + jalankan aplikasi (dataset default)
 #   make e2e08     -> jalankan aplikasi dengan input skrip, log ke tests/log_tahap08_e2e.txt
-#   make memcheck  -> uji tahap 04-10 dengan AddressSanitizer + UBSan
+#   make memcheck  -> uji tahap 04-10 + validator dengan AddressSanitizer + UBSan
 #   make larangan  -> pastikan src/ tidak memakai std::sort/find/list/stack
 #   make clean     -> hapus folder build/
 
@@ -23,7 +25,7 @@ CXXFLAGS := -std=c++17 -Wall -Wextra -pedantic -Isrc
 SRC_LIB  := src/validasi.cpp src/linked_list.cpp src/csv_loader.cpp src/ranking.cpp src/skor.cpp \
             src/skor_akhir.cpp src/menu.cpp src/riwayat.cpp
 
-.PHONY: data test04 test05 test06 test07 test08 test09 test10 test cleanbuild app run e2e08 e2e09 memcheck larangan clean
+.PHONY: data test04 test05 test06 test07 test08 test09 test10 test11 validate test cleanbuild app run e2e08 e2e09 memcheck larangan clean
 
 build:
 	mkdir -p build
@@ -81,9 +83,24 @@ test: $(foreach t,$(UJI),build/test_tahap$(t))
 	@gagal=0; for t in 04 05 06 07 08 09; do printf "test_tahap$$t: "; ./build/test_tahap$$t | tail -1 || gagal=1; done; \
 	printf "test_tahap10: "; ./build/test_tahap10 > tests/log_tahap10.txt || gagal=1; tail -1 tests/log_tahap10.txt; exit $$gagal
 
+build/validator: tools/validator.cpp $(SRC_LIB) src/*.h | build
+	$(CXX) $(CXXFLAGS) -Isrc tools/validator.cpp $(SRC_LIB) -o $@
+
+validate: build/validator
+	./build/validator data/dataset_synthetic.csv --laporan docs/validation_report.md > tests/log_tahap11.txt; \
+	status=$$?; grep -E 'Ringkasan|Laporan' tests/log_tahap11.txt; exit $$status
+
+test11: build/validator
+	@./build/validator data/dataset_synthetic.csv > /dev/null && echo "validator dataset utama: PASS (exit 0)" || { echo "validator dataset utama: FAIL"; exit 1; }
+	@if ./build/validator data/test_fixture_invalid.csv > /dev/null; then echo "validator fixture rusak: FAIL (seharusnya ditolak)"; exit 1; \
+	else echo "validator fixture rusak: PASS (ditolak, exit 1)"; fi
+	@printf 'id_trip,jarak_km,volume_liter,kondisi,data_origin,seed\nTRIP-001,50.0,4.00,Lancar,SYNTHETIC,42\nTRIP-001,60.0,5.00,sedang,SYNTHETIC,42\n' > build/v_dup.csv
+	@if ./build/validator build/v_dup.csv > /dev/null; then echo "validator id duplikat: FAIL (seharusnya ditolak)"; exit 1; \
+	else echo "validator id duplikat + kurang dari 30: PASS (ditolak, exit 1)"; fi
+
 cleanbuild:
 	rm -rf build
-	$(MAKE) --no-print-directory CXXFLAGS="$(CXXFLAGS) -Werror" $(foreach t,$(UJI),build/test_tahap$(t)) build/sipeb build/generate_data
+	$(MAKE) --no-print-directory CXXFLAGS="$(CXXFLAGS) -Werror" $(foreach t,$(UJI),build/test_tahap$(t)) build/sipeb build/generate_data build/validator
 	@echo "cleanbuild: PASS (C++17, -Wall -Wextra -pedantic -Werror)"
 
 build/sipeb: src/main.cpp $(SRC_LIB) src/*.h | build
@@ -124,6 +141,10 @@ memcheck: | build
 	$(CXX) $(CXXFLAGS) -g -fsanitize=address,undefined -fno-omit-frame-pointer \
 		tests/test_tahap10.cpp $(SRC_LIB) -o build/test_tahap10_asan
 	ASAN_OPTIONS=detect_leaks=1 ./build/test_tahap10_asan > /dev/null && echo "test_tahap10_asan: OK"
+	$(CXX) $(CXXFLAGS) -g -fsanitize=address,undefined -fno-omit-frame-pointer -Isrc \
+		tools/validator.cpp $(SRC_LIB) -o build/validator_asan
+	ASAN_OPTIONS=detect_leaks=1 ./build/validator_asan data/dataset_synthetic.csv > /dev/null && echo "validator_asan dataset: OK"
+	ASAN_OPTIONS=detect_leaks=1 ./build/validator_asan data/test_fixture_invalid.csv > /dev/null; test $$? -eq 1 && echo "validator_asan fixture: OK"
 	$(CXX) $(CXXFLAGS) -g -fsanitize=address,undefined -fno-omit-frame-pointer \
 		src/main.cpp $(SRC_LIB) -o build/sipeb_asan
 	ASAN_OPTIONS=detect_leaks=1 ./build/sipeb_asan < tests/input_tahap08_e2e.txt > /dev/null && echo "sipeb_asan e2e08: OK"

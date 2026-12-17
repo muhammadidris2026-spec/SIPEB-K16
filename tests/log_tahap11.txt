@@ -1,0 +1,29 @@
+== Validator K16: data/dataset_synthetic.csv ==
+[PASS] Header persis - id_trip,jarak_km,volume_liter,kondisi,data_origin,seed
+[PASS] Tepat 30 record - 30 baris data
+[PASS] Jumlah kolom 6 di setiap baris - 0 baris salah
+[PASS] Tipe numerik jarak & volume - 0 baris bukan angka
+[PASS] Format desimal (jarak 1, volume 2 desimal) - 0 baris beda format
+[PASS] data_origin = SYNTHETIC - 0 baris lain
+[PASS] seed = 42 - 0 baris lain
+[PASS] ID unik - 0 duplikat di list, 0 baris ditolak loader
+[PASS] Format ID TRIP-NNN - 0 salah
+[PASS] Rentang jarak (0,1000] dan volume (0,200] - 0 di luar rentang
+[PASS] Kategori kondisi dikenal - 0 tidak dikenal
+[PASS] Status semua VALID - 30 VALID, 0 DATA_INCOMPLETE, 0 INVALID
+[PASS] Tanpa pembagian nol pada turunan - 0 record NaN
+[PASS] Konsistensi unit: km/L x L/100km = 100 - 0 record tidak konsisten
+[PASS] Efisiensi dalam batas generator [4,22] (toleransi pembulatan) - 5.49-16.27 km/L
+[PASS] Semua skor indikator dalam [0,100] - ya
+[PASS] Rekonstruksi baseline WHAT-IF = ranking aplikasi - identik
+[WHAT-IF] W1: akhir 0.30 M1 + 0.70 M2 | Spearman 0.983 | 16 berubah | geser maks 5 | top3 TRIP-005, TRIP-003, TRIP-028
+[WHAT-IF] W2: akhir 0.70 M1 + 0.30 M2 | Spearman 0.978 | 19 berubah | geser maks 5 | top3 TRIP-005, TRIP-003, TRIP-028
+[WHAT-IF] W3: M1 tanpa jarak konstan (volume 60, kondisi 40) | Spearman 0.982 | 19 berubah | geser maks 5 | top3 TRIP-005, TRIP-003, TRIP-028
+[WHAT-IF] W4: M1 kondisi dominan (jarak 20, volume 20, kondisi 60) | Spearman 0.924 | 23 berubah | geser maks 8 | top3 TRIP-005, TRIP-003, TRIP-028
+[WHAT-IF] W5: M2 bobot rata 33.3/33.3/33.3 | Spearman 0.986 | 12 berubah | geser maks 4 | top3 TRIP-005, TRIP-019, TRIP-009
+[WHAT-IF] W6: M2 deviasi dominan (20/20/60) | Spearman 0.829 | 22 berubah | geser maks 13 | top3 TRIP-009, TRIP-019, TRIP-014
+[WHAT-IF] T10: target 10.0 km/L (bobot baseline) | Spearman 0.983 | 10 berubah | geser maks 6 | top3 TRIP-005, TRIP-003, TRIP-028
+[WHAT-IF] T14: target 14.0 km/L (bobot baseline) | Spearman 0.987 | 9 berubah | geser maks 5 | top3 TRIP-005, TRIP-003, TRIP-028
+
+Ringkasan validasi: 17 PASS, 0 FAIL
+Laporan ditulis: docs/validation_report.md
