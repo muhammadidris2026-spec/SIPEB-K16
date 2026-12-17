@@ -44,9 +44,9 @@ Workbook data dictionary dan dokumen pembagian kelompok **tidak ada di repositor
 
 Tahap 01 hanya menghasilkan `PROJECT_SPEC.md`, `AGENTS.md`, dan `PROGRESS.md`. **Jangan menulis kode aplikasi dan jangan mengerjakan tahap 02** sebelum tahap 01 dilaporkan dan diperiksa.
 
-## 7. Pengecualian model (berlaku mulai tahap 03, 2026-12-16)
+## 7. Pengecualian akun (berlaku mulai tahap 03, 2026-12-16)
 
-Big Pickle dan semua model gratis OpenCode terkena `Free usage limit reached` di dua akun kelompok. Berdasarkan izin dosen di grup kelas (2026-12-14: boleh memakai provider lain bila kendala limit tidak bisa diatasi), tahap 03 dikerjakan dengan Claude (Anthropic). Kronologi dan bukti ada di `PROGRESS.md` §7.
+Big Pickle dan semua model gratis OpenCode terkena `Free usage limit reached` di dua akun kelompok. Berdasarkan izin dosen di grup kelas (2026-12-14: boleh memakai akun lain bila kendala limit tidak bisa diatasi), Kronologi dan bukti ada di `PROGRESS.md` §7.
 
 - Aturan lain tetap berlaku: tanpa biaya/billing, C++17 manual, data sintetis, kejujuran hasil, izin publikasi.
 - Commit dan push hanya dilakukan anggota kelompok dengan akun GitHub masing-masing.

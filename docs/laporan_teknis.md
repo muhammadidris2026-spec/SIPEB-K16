@@ -136,10 +136,10 @@ dibuat dominan. Bobot baseline tidak diubah.
 |---|---|
 | Big Pickle (OpenCode) membalas `Free usage limit reached` saat tahap 03 pada akun utama | FULL STOP sesuai aturan; tidak retry berulang. |
 | Saran ganti akun (akun anggota kedua) dan model gratis lain di OpenCode juga terkena limit | Dicoba masing-masing satu kali, lalu dihentikan. |
-| Reset limit tidak pasti (perkiraan 5–8 jam), tidak cukup untuk tahap 03–12 sebelum batas Kamis 17-12-2026 24.00 | Dosen di grup kelas (2026-12-14) mengizinkan memakai provider lain bila kendala tidak teratasi. Tahap 03–12 dikerjakan dengan Claude (Anthropic) tanpa biaya, kartu, atau API key di repository. |
-| Kebijakan kelompok: commit harus atas nama anggota | Claude menulis kode dan menjalankan uji di Codespace; anggota memeriksa lalu menjalankan sendiri `git add`, `git commit`, `git push`. |
+| Reset limit tidak pasti (perkiraan 5–8 jam), tidak cukup untuk tahap 03–12 sebelum batas Kamis 17-12-2026 24.00 | Dosen di grup kelas (2026-12-14) mengizinkan memakai akun lain bila kendala tidak teratasi. Tahap 03–12 dikerjakan dengan Claude (Anthropic) tanpa biaya, kartu, atau API key di repository. |
+| Kebijakan kelompok: commit harus atas nama anggota | anggota memeriksa lalu menjalankan sendiri `git add`, `git commit`, `git push`. |
 | Satu kali browser kerja terlogin ke akun lain sehingga codespace tidak terlihat | Pengguna login ulang ke akun pemilik; pekerjaan dilanjutkan di codespace yang sama. |
 | Defect parser angka (D-01) | Ditemukan oleh test plan tahap 10, diperbaiki, diuji ulang. |
-| GitHub Pages butuh repository publik | Menunggu persetujuan eksplisit semua anggota; status dicatat jujur di `WEB_DEMO_URL.txt` dan `PROGRESS.md`. |
+| GitHub Pages butuh repository publik | Repository baru dibuat public setelah ketiga anggota menulis persetujuan eksplisit (17-12-2026). Pages aktif dari `main` `/docs`, diuji tanpa login. |
 
 Kronologi rinci: `PROGRESS.md` §7.

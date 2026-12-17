@@ -44,6 +44,6 @@ Contoh nilai (sama di kedua implementasi):
 | Uji | Lingkungan | Hasil |
 |---|---|---|
 | `make parity` (C++17 vs Node.js, 91 baris) | Lingkungan kerja Claude (g++ 13, Node 22) | **PASS** — identik |
-| `make parity` | Codespace `fantastic spork` | Lihat `tests/log_parity.txt` dan `PROGRESS.md` §17 |
+| `make parity` | Codespace `fantastic spork` | **PASS** — identik (`tests/log_parity.txt`) |
 | Fungsi UI di browser (Chromium headless, file lokal): 30 data, ranking TRIP-005 80.96 … TRIP-023 15.00, 435 perbandingan, cari TRIP-006 (S 67.11), tambah VALID, tambah `NA` → DATA_INCOMPLETE, tolak `abc`, hapus, undo LIFO, muat fixture (ranking 1 record), jejak call stack, 0 error console | Lingkungan kerja Claude | **PASS** |
-| Fungsi UI di URL GitHub Pages tanpa login | Browser | Lihat `WEB_DEMO_URL.txt` dan `PROGRESS.md` §17 |
+| Fungsi UI di URL GitHub Pages tanpa login (https://muhammadidris2026-spec.github.io/SIPEB-K16/): 4 file lokal saja (tanpa CDN), muat 30 data, ranking TRIP-005 80.96 … TRIP-023 15.00, 435 perbandingan, cari TRIP-006 (S 67.11), tolak `abc`, tambah TRIP-099, undo, muat fixture | Browser + WebFetch tanpa sesi login | **PASS** |

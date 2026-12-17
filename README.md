@@ -7,7 +7,7 @@ rekomendasi teknis, atau bukti empiris.
 
 ## 1. Untuk dosen: demo web
 
-- **URL demo:** lihat [`WEB_DEMO_URL.txt`](WEB_DEMO_URL.txt). Cukup buka di browser, tanpa login.
+- **URL demo:** https://muhammadidris2026-spec.github.io/SIPEB-K16/ (juga di [https://muhammadidris2026-spec.github.io/SIPEB-K16/). Cukup buka di browser, tanpa login.
 - Yang bisa dicoba:
   - melihat 30 data sintetis beserta status `VALID` / `DATA_INCOMPLETE` / `INVALID`;
   - tambah, ubah, hapus record (input `NA` → `DATA_INCOMPLETE`, nilai di luar batas → `INVALID`);

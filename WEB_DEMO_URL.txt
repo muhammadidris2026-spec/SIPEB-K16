@@ -1,4 +1,1 @@
-NOT VERIFIED
-GitHub Pages belum diaktifkan dan belum diuji tanpa login.
-Syarat: persetujuan eksplisit seluruh anggota untuk menjadikan repository public, lalu Settings -> Pages (branch main, folder /docs).
-File ini akan diganti dengan URL yang benar-benar aktif setelah diuji.
+https://muhammadidris2026-spec.github.io/SIPEB-K16/

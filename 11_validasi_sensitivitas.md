@@ -26,6 +26,19 @@
 - Jika Big Pickle mencapai limit atau kuota Codespaces gratis habis, FULL STOP. Jangan berpindah provider/model atau mengaktifkan pembayaran.
 - Satu prompt per tahap; baca file proyek sebelum mengubahnya; jangan menimpa pekerjaan yang sudah ada tanpa memeriksa.
 
+## Standar wajib semua kelompok
+- **Full online dan full gratis**: kerjakan di GitHub repository + GitHub Codespaces + OpenCode. Gunakan hanya layanan dan kuota gratis yang tersedia. Jangan meminta kartu kredit, API key berbayar, cloud berbayar, database berbayar, atau layanan berlangganan.
+- **Bahasa implementasi utama C++17**; compiler `g++`; gunakan standard library. Jangan gunakan Python sebagai implementasi utama, generator utama, atau validator utama.
+- **Data sintetis: tepat 30 record untuk setiap kelompok**, seluruhnya fiktif, bukan data mahasiswa/warga/pasien/pelanggan nyata. Default random seed `42`; seed sama + algoritma sama menghasilkan dataset yang dapat direproduksi.
+- Enam materi wajib harus terintegrasi secara bermakna: Sorting manual (mis. Selection Sort), Searching manual (mis. Linear Search), Pointer, Linked List manual, Stack LIFO manual, dan Call Stack melalui pemanggilan fungsi bertingkat.
+- Gunakan aplikasi console/menu teks yang kecil, modular, dapat dikompilasi, dijalankan, diuji, dan didemonstrasikan.
+- Jangan memakai `std::sort` untuk menggantikan sorting manual, `std::find` untuk menggantikan searching manual, `std::list` untuk menggantikan linked list, atau `std::stack` untuk menggantikan stack.
+- Simpan presisi internal; tampilkan skor 2 desimal. Jangan membulatkan skor indikator sebelum agregasi.
+- Data kosong/tidak diketahui = `DATA_INCOMPLETE`, bukan skor 0. Nilai di luar rentang = `INVALID`. Jangan masukkan record invalid/incomplete ke ranking akhir.
+- Formula/bobot/rubrik adalah rancangan simulasi UAS dari data dictionary; bukan kebijakan resmi, standar keselamatan, diagnosis, rekomendasi klinis/agronomi, atau bukti empiris.
+- Jangan mengklaim build/test berhasil jika belum benar-benar dijalankan. Catat hasil `PASS`, `FAIL`, atau `NOT RUN` berdasarkan bukti.
+- Jika Big Pickle mencapai limit atau kuota Codespaces gratis habis, FULL STOP. Jangan berpindah provider/model atau mengaktifkan pembayaran.
+- Satu prompt per tahap; baca file proyek sebelum mengubahnya; jangan menimpa pekerjaan yang sudah ada tanpa memeriksa.git add .
 
 ## Spesifikasi kasus K16: Pemantauan efisiensi bahan bakar
 **Modul:** M1-Pemantauan dan M2-Efisiensi  
