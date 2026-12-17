@@ -27,6 +27,14 @@ bool nilaiKosong(const std::string& teks) {
 
 bool parseAngka(const std::string& teks, double& hasil) {
     if (teks.empty()) return false;
+    // Tahap 10 (defect D-01): hanya format desimal biasa yang diterima.
+    // strtod juga menerima heksadesimal ("0x10") dan spasi di depan (" 45"),
+    // yang bukan format data sah untuk CSV/menu ini.
+    for (char ch : teks) {
+        bool sah = (ch >= '0' && ch <= '9') || ch == '.' || ch == '-' || ch == '+' || ch == 'e' || ch == 'E';
+        if (!sah) return false;
+    }
+    if (teks[0] == 'e' || teks[0] == 'E') return false;
     const char* awal = teks.c_str();
     char* akhir = nullptr;
     errno = 0;

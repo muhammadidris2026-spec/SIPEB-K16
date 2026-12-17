@@ -1,7 +1,7 @@
 # PROGRESS — SIPEB-K16
 
-**Terakhir diperbarui:** 2026-12-17 — Tahap 09 selesai (stack, undo, simpan/muat CSV); tidak melanjutkan ke tahap 10.  
-**Model:** Tahap 01–02: Big Pickle melalui OpenCode. Tahap 03–09: Claude (Anthropic), karena Big Pickle dan model gratis OpenCode lain terkena limit; dasar dan kronologi di §7.  
+**Terakhir diperbarui:** 2026-12-17 — Tahap 10 selesai (test plan, clean build, perbaikan defect D-01); tidak melanjutkan ke tahap 11.  
+**Model:** Tahap 01–02: Big Pickle melalui OpenCode. Tahap 03–10: Claude (Anthropic), karena Big Pickle dan model gratis OpenCode lain terkena limit; dasar dan kronologi di §7.  
 **Lingkungan kerja:** `/workspaces/SIPEB-K16` (workspace/OpenCode). Status kuota GitHub Codespaces dan GitHub Pages **tidak diverifikasi** pada tahap ini.
 
 ## 1. Status 12 tahap
@@ -17,7 +17,7 @@
 | 07 | `07_implementasi_m2.md` | **SELESAI** | Efisiensi km/L (BENEFIT), konsumsi L/100 km (COST), deviasi terhadap target 12.0 km/L (COST); penjaga bagi nol; target ≤ 0 ditolak; 36 uji PASS termasuk contoh manual TRIP-006 (M2 = 75.4733851707). Bukti di §12. Dikerjakan dengan Claude (lihat §7). |
 | 08 | `08_integrasi_menu_ranking.md` | **SELESAI** | Skor akhir `S = 0.50M1 + 0.50M2` hanya untuk VALID; aplikasi console `build/sipeb` dengan menu tambah/tampil/ubah/hapus/hitung/ranking/cari/riwayat/simpan/muat/keluar; validasi input nonangka, di luar menu, kosong, EOF, list kosong; 55 uji PASS (unit + e2e), e2e 30 record dicatat di `tests/log_tahap08_e2e.txt`. Menu riwayat dan simpan baru berupa pesan, implementasinya tahap 09. Bukti di §13. Dikerjakan dengan Claude (lihat §7). |
 | 09 | `09_stack_filehandling.md` | **SELESAI** | Stack manual array kapasitas 50 (push/pop/peek/isEmpty/isFull, overflow & underflow ditolak); riwayat TAMBAH/UBAH/HAPUS + undo LIFO (menu 8 dan 11, hapus dikembalikan ke posisi semula); simpan CSV transaksional (`.tmp` lalu rename, escaping kutip, angka round-trip persis); muat transaksional (data aktif hanya diganti bila seluruh file sah); 59 uji PASS termasuk round-trip dataset/fixture. Bukti di §14. Dikerjakan dengan Claude (lihat §7). |
-| 10 | `10_pengujian.md` | BELUM DIMULAI | `NOT RUN`. |
+| 10 | `10_pengujian.md` | **SELESAI** | Test plan 55 kasus (dataset, validasi & batas, list, M1/M2/S, sort/search, stack, simpan/muat, menu) dengan tabel actual yang ditulis otomatis ke `docs/hasil_uji_tahap10.md`; `make cleanbuild` dengan `-Werror` PASS; defect D-01 (`parseAngka` menerima heksadesimal & spasi) ditemukan lalu diperbaiki tanpa mengubah formula; regresi tahap 04–09 PASS. Uji paritas web `NOT RUN` (folder `web/` belum ada). Bukti di §15. Dikerjakan dengan Claude (lihat §7). |
 | 11 | `11_validasi_sensitivitas.md` | BELUM DIMULAI | `NOT RUN`. |
 | 12 | `12_dokumentasi_demo_audit.md` | BELUM DIMULAI | `NOT RUN`. `WEB_DEMO_URL.txt` belum dibuat; tidak ada URL yang diklaim aktif. |
 
@@ -120,6 +120,17 @@
 | `docs/integrasi_menu.md` | Diubah | Tabel menu diperbarui (menu 8–11). |
 | `Makefile` | Diubah | Tambah `src/riwayat.cpp`; target `test09`, `e2e09`; `memcheck` tahap 04–09 + e2e 08 dan 09. |
 
+### Tahap 10
+
+| File | Aksi | Isi singkat |
+|---|---|---|
+| `tests/test_tahap10.cpp` | Dibuat | 55 kasus ber-ID (TC-D, TC-V, TC-L, TC-S, TC-R, TC-K, TC-F, TC-M) dengan tujuan, prasyarat, input, expected, actual; menulis `docs/hasil_uji_tahap10.md`. |
+| `docs/hasil_uji_tahap10.md` | Dibuat oleh program | Tabel test plan lengkap dengan kolom actual dan status dari run nyata. |
+| `tests/log_tahap10.txt` | Dibuat oleh program | Log ringkas run tahap 10. |
+| `docs/test_plan.md` | Dibuat | Cara menjalankan, daftar kasus, pemetaan ke tugas prompt, defect D-01, hal ambigu, status paritas web. |
+| `src/validasi.cpp`, `src/validasi.h` | Diubah | Perbaikan D-01: `parseAngka()` hanya menerima format desimal. |
+| `Makefile` | Diubah | Target `test10`, `test` (semua uji), `cleanbuild` (`-Werror`); `memcheck` tahap 04–10. |
+
 Tidak ada file `.cpp`, `.h`, `.js`, `.html`, `.css`, `.csv`, atau dataset yang dibuat/diubah pada tahap 01–02. Tidak ada commit atau push oleh AI; commit dan push dilakukan anggota kelompok.
 
 ## 3. Perintah yang dijalankan dan hasil aktual
@@ -152,7 +163,7 @@ Tidak ada file `.cpp`, `.h`, `.js`, `.html`, `.css`, `.csv`, atau dataset yang d
 3. **Batas simulasi buatan:** `jarak ≤ 1000 km` dan `volume ≤ 200 L` ditetapkan sebagai asumsi untuk aturan `INVALID`, bukan standar nyata; perlu tinjauan pada tahap validasi.
 4. **PUBLISH_BLOCKED:** belum ada persetujuan eksplisit untuk repository publik/GitHub Pages; tidak ada push atau aktivasi Pages.
 5. **NOT VERIFIED:** kuota Codespaces gratis dan status akses gratis tidak diperiksa secara terpisah; tidak ada tindakan berbayar. Tidak ada indikasi limit Big Pickle pada sesi ini, dan tidak ada model/fallback lain yang dipakai.
-6. **Tahap 10–12 belum dimulai.** Diperlukan instruksi eksplisit dari pengguna untuk melanjutkan.
+6. **Tahap 11–12 belum dimulai.** Diperlukan instruksi eksplisit dari pengguna untuk melanjutkan.
 7. **Konsistensi tie-break:** `05_sort_search_callstack.md` menyebut tie-break `M1` menurun "kecuali spesifikasi resmi proyek menyatakan aturan berbeda"; `PROJECT_SPEC.md` FR-11 dan `docs/design.md` §8 memakai `M2` menurun. **Diputuskan di tahap 05:** dipakai `M2` menurun, karena prompt 05 sendiri mengizinkan aturan dari spesifikasi proyek dan FR-11 serta `docs/design.md` §8 sudah menetapkan M2. Alasan dicatat di `docs/algorithm_notes.md` §2.1.
 8. **Menu riwayat (8) dan simpan (9)** sudah ada di menu tahap 08 tetapi baru menampilkan pesan "belum tersedia"; stack LIFO manual dan simpan CSV transaksional dikerjakan di tahap 09. **Selesai di tahap 09.**
 
@@ -317,3 +328,23 @@ Skor akhir S dan menu utama: `NOT RUN` (tahap 08).
 | Error tulis | PASS (folder tidak ada → error, file lama tetap; `.tmp` tidak tertinggal) |
 | Round-trip save/load | PASS (dataset 30, fixture 13, record khusus; simpan ulang = file identik) |
 | Penjelasan stack data vs call stack | `docs/stack_filehandling.md` §3 |
+
+## 15. Bukti tahap 10 (dijalankan di Codespace `fantastic spork`)
+
+| Perintah | Hasil aktual |
+|---|---|
+| `make cleanbuild` | **PASS** — `rm -rf build` lalu compile semua uji, aplikasi, dan generator dengan `-std=c++17 -Wall -Wextra -pedantic -Werror`; 0 warning. |
+| `make test` | **PASS** — tahap 04: 82, 05: 35, 06: 42, 07: 36, 08: 55, 09: 59, 10: 55 PASS; 0 FAIL. |
+| `make memcheck` | **PASS** — tahap 04–10 + aplikasi e2e 08/09 di bawah ASan/UBSan; tidak ada laporan error/leak. |
+| `make larangan` | **PASS** |
+| `sha256sum data/dataset_synthetic.csv` | Tetap `2340722f71ffe42e…` (dataset tidak berubah). |
+
+| Kasus yang diminta prompt 10 | Hasil |
+|---|---|
+| Test plan ber-ID dengan actual | PASS — `docs/hasil_uji_tahap10.md`, 55 baris |
+| 30 record, ID unik, rentang, kategori, relasi | PASS — TC-D01–D08 (rata-rata km/L Lancar > sedang > padat > berat; korelasi jarak–volume > 0.8) |
+| Batas, invalid, incomplete | PASS — TC-V01–V19 |
+| Kosong, duplikat, tidak ditemukan, tie | PASS — TC-L01, L02, L05, R02, R03, R06, R07, F02, F03 |
+| Formula akhir | PASS — TC-S01–S07 |
+| Defect | D-01 ditemukan (TC-V13/V14 FAIL pada run pertama), diperbaiki, lalu PASS |
+| Paritas web | `NOT RUN` — `web/` belum dibuat |

@@ -19,7 +19,8 @@ bool kondisiDikenal(const std::string& kondisi);
 // Nilai dianggap kosong bila "", "NA", atau "DATA_INCOMPLETE".
 bool nilaiKosong(const std::string& teks);
 
-// Mengubah teks menjadi double. true bila seluruh teks adalah angka hingga.
+// Mengubah teks menjadi double. true bila seluruh teks adalah angka desimal hingga
+// (digit, titik, tanda, eksponen e/E). Heksadesimal dan spasi ditolak (tahap 10).
 bool parseAngka(const std::string& teks, double& hasil);
 
 // Membangun Candidate dari field mentah dan menetapkan status + alasan.

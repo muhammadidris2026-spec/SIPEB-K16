@@ -8,10 +8,13 @@
 #   make test08    -> compile + jalankan uji tahap 08 (skor akhir + menu e2e)
 #   make test09    -> compile + jalankan uji tahap 09 (stack, undo, simpan/muat)
 #   make e2e09     -> aplikasi dengan input skrip tahap 09, log ke tests/log_tahap09_e2e.txt
+#   make test10    -> test plan tahap 10; tulis docs/hasil_uji_tahap10.md + tests/log_tahap10.txt
+#   make test      -> jalankan semua uji tahap 04-10
+#   make cleanbuild -> rm build lalu compile semua dengan -Werror (0 warning wajib)
 #   make app       -> compile aplikasi console build/sipeb
 #   make run       -> compile + jalankan aplikasi (dataset default)
 #   make e2e08     -> jalankan aplikasi dengan input skrip, log ke tests/log_tahap08_e2e.txt
-#   make memcheck  -> uji tahap 04-09 dengan AddressSanitizer + UBSan
+#   make memcheck  -> uji tahap 04-10 dengan AddressSanitizer + UBSan
 #   make larangan  -> pastikan src/ tidak memakai std::sort/find/list/stack
 #   make clean     -> hapus folder build/
 
@@ -20,7 +23,7 @@ CXXFLAGS := -std=c++17 -Wall -Wextra -pedantic -Isrc
 SRC_LIB  := src/validasi.cpp src/linked_list.cpp src/csv_loader.cpp src/ranking.cpp src/skor.cpp \
             src/skor_akhir.cpp src/menu.cpp src/riwayat.cpp
 
-.PHONY: data test04 test05 test06 test07 test08 test09 app run e2e08 e2e09 memcheck larangan clean
+.PHONY: data test04 test05 test06 test07 test08 test09 test10 test cleanbuild app run e2e08 e2e09 memcheck larangan clean
 
 build:
 	mkdir -p build
@@ -67,6 +70,22 @@ build/test_tahap09: tests/test_tahap09.cpp $(SRC_LIB) src/*.h | build
 test09: build/test_tahap09
 	./build/test_tahap09
 
+build/test_tahap10: tests/test_tahap10.cpp $(SRC_LIB) src/*.h | build
+	$(CXX) $(CXXFLAGS) tests/test_tahap10.cpp $(SRC_LIB) -o $@
+
+test10: build/test_tahap10
+	./build/test_tahap10 > tests/log_tahap10.txt; status=$$?; tail -2 tests/log_tahap10.txt; exit $$status
+
+UJI := 04 05 06 07 08 09 10
+test: $(foreach t,$(UJI),build/test_tahap$(t))
+	@gagal=0; for t in 04 05 06 07 08 09; do printf "test_tahap$$t: "; ./build/test_tahap$$t | tail -1 || gagal=1; done; \
+	printf "test_tahap10: "; ./build/test_tahap10 > tests/log_tahap10.txt || gagal=1; tail -1 tests/log_tahap10.txt; exit $$gagal
+
+cleanbuild:
+	rm -rf build
+	$(MAKE) --no-print-directory CXXFLAGS="$(CXXFLAGS) -Werror" $(foreach t,$(UJI),build/test_tahap$(t)) build/sipeb build/generate_data
+	@echo "cleanbuild: PASS (C++17, -Wall -Wextra -pedantic -Werror)"
+
 build/sipeb: src/main.cpp $(SRC_LIB) src/*.h | build
 	$(CXX) $(CXXFLAGS) src/main.cpp $(SRC_LIB) -o $@
 
@@ -102,6 +121,9 @@ memcheck: | build
 	$(CXX) $(CXXFLAGS) -g -fsanitize=address,undefined -fno-omit-frame-pointer \
 		tests/test_tahap09.cpp $(SRC_LIB) -o build/test_tahap09_asan
 	ASAN_OPTIONS=detect_leaks=1 ./build/test_tahap09_asan > /dev/null && echo "test_tahap09_asan: OK"
+	$(CXX) $(CXXFLAGS) -g -fsanitize=address,undefined -fno-omit-frame-pointer \
+		tests/test_tahap10.cpp $(SRC_LIB) -o build/test_tahap10_asan
+	ASAN_OPTIONS=detect_leaks=1 ./build/test_tahap10_asan > /dev/null && echo "test_tahap10_asan: OK"
 	$(CXX) $(CXXFLAGS) -g -fsanitize=address,undefined -fno-omit-frame-pointer \
 		src/main.cpp $(SRC_LIB) -o build/sipeb_asan
 	ASAN_OPTIONS=detect_leaks=1 ./build/sipeb_asan < tests/input_tahap08_e2e.txt > /dev/null && echo "sipeb_asan e2e08: OK"

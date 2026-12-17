@@ -1,0 +1,59 @@
+== Tahap 10: test plan fungsional & algoritma ==
+[PASS] TC-D01 - Dataset berisi tepat 30 record VALID | actual: 30 record, 30 VALID
+[PASS] TC-D02 - ID unik dan berurutan TRIP-001..TRIP-030 | actual: unik, urut
+[PASS] TC-D03 - Jarak tiap record sesuai rentang profil kondisinya | actual: semua dalam rentang
+[PASS] TC-D04 - Semua kategori kondisi muncul sesuai kuota | actual: 10/9/6/5
+[PASS] TC-D05 - Volume dalam (0,200] dan efisiensi turunan dalam batas generator | actual: e 5.49-16.27, volume sah
+[PASS] TC-D06 - Relasi sintetis: kondisi makin berat -> rata-rata km/L makin rendah | actual: 14.19 > 11.99 > 9.32 > 7.99
+[PASS] TC-D07 - Relasi sintetis: volume naik seiring jarak | actual: r = 0.968
+[PASS] TC-D08 - Kasus seri sengaja: TRIP-030 sama dengan TRIP-006 | actual: identik (49.2 km, 4.16 L, sedang)
+[PASS] TC-V01 - Batas atas jarak 1000 km masih VALID | actual: VALID
+[PASS] TC-V02 - Jarak sedikit di atas 1000 km -> INVALID | actual: INVALID
+[PASS] TC-V03 - Jarak 0 -> INVALID (cegah bagi nol) | actual: INVALID
+[PASS] TC-V04 - Jarak positif terkecil -> VALID | actual: VALID
+[PASS] TC-V05 - Batas atas volume 200 L masih VALID | actual: VALID
+[PASS] TC-V06 - Volume sedikit di atas 200 L -> INVALID | actual: INVALID
+[PASS] TC-V07 - Volume 0 -> INVALID (cegah bagi nol) | actual: INVALID
+[PASS] TC-V08 - Jarak negatif -> INVALID | actual: INVALID
+[PASS] TC-V09 - Penanda NA -> DATA_INCOMPLETE, bukan 0 | actual: DATA_INCOMPLETE
+[PASS] TC-V10 - Field kosong -> DATA_INCOMPLETE | actual: DATA_INCOMPLETE
+[PASS] TC-V11 - Kondisi kosong -> DATA_INCOMPLETE | actual: DATA_INCOMPLETE
+[PASS] TC-V12 - Teks bukan angka -> INVALID | actual: INVALID
+[PASS] TC-V13 - Angka heksadesimal ditolak -> INVALID | actual: INVALID
+[PASS] TC-V14 - Spasi di depan angka ditolak -> INVALID | actual: INVALID
+[PASS] TC-V15 - Teks inf/nan -> INVALID | actual: INVALID
+[PASS] TC-V16 - Notasi ilmiah desimal diterima | actual: VALID
+[PASS] TC-V17 - Kondisi huruf kecil salah (lancar) -> INVALID | actual: INVALID
+[PASS] TC-V18 - Kondisi tak dikenal (macet) -> INVALID | actual: INVALID
+[PASS] TC-V19 - Format id salah -> INVALID | actual: INVALID, INVALID
+[PASS] TC-L01 - Operasi pada list kosong tidak crash | actual: aman, jumlah 0
+[PASS] TC-L02 - Tambah id duplikat ditolak, data lama utuh | actual: ditolak, tetap 60
+[PASS] TC-L03 - Ubah lewat pointer: node sama, nilai baru | actual: alamat sama, jarak 65
+[PASS] TC-L04 - Hapus tengah, ekor, lalu kepala | actual: benar, list kosong
+[PASS] TC-L05 - Cari id tidak ada -> nullptr | actual: nullptr
+[PASS] TC-S01 - M1 TRIP-006 sesuai hitung manual | actual: 58.7479849083
+[PASS] TC-S02 - M2 TRIP-006 sesuai hitung manual | actual: 75.4733851707
+[PASS] TC-S03 - S = 0.50*M1 + 0.50*M2 untuk TRIP-006 | actual: 67.1106850395
+[PASS] TC-S04 - Total bobot M1, M2, dan skor akhir | actual: 100, 100, 1.0
+[PASS] TC-S05 - 30 record mendapat S dalam [0,100] | actual: 30 skor, semua dalam rentang
+[PASS] TC-S06 - Record INVALID/DATA_INCOMPLETE tidak diberi skor (tetap NaN, bukan 0) | actual: 12 dilewati, NaN
+[PASS] TC-S07 - max == min -> skor indikator 50 tanpa bagi nol | actual: M1 55.00, M2 50.00
+[PASS] TC-R01 - Ranking Selection Sort: S menurun | actual: menurun; TRIP-005 80.96 ... TRIP-023 15.00
+[PASS] TC-R02 - Tie-break: S dan M2 sama -> id menaik | actual: posisi 14 dan 15
+[PASS] TC-R03 - Sorting data kosong dan satu elemen | actual: 0 dan 0 perbandingan
+[PASS] TC-R04 - Jumlah perbandingan Selection Sort n=30 | actual: 435
+[PASS] TC-R05 - Ranking hanya berisi record VALID | actual: 1 record (TRIP-001)
+[PASS] TC-R06 - Ranking list kosong memberi pesan | actual: Ranking kosong: tidak ada record VALID.
+[PASS] TC-R07 - Linear Search: awal, akhir, tidak ada, id kosong | actual: 0, 29, -1, -1
+[PASS] TC-R08 - Linear Search kondisi | actual: 5, 0
+[PASS] TC-K01 - Stack LIFO dan underflow | actual: ditolak; CBA
+[PASS] TC-K02 - Stack overflow pada kapasitas tetap | actual: 50 diterima
+[PASS] TC-K03 - Undo hapus mengembalikan record ke posisi semula | actual: TRIP-001 TRIP-002 TRIP-003
+[PASS] TC-F01 - Round-trip simpan lalu muat | actual: 30 record identik
+[PASS] TC-F02 - Muat file tidak ada: data aktif tetap | actual: gagal, 30
+[PASS] TC-F03 - Muat file dengan id duplikat ditolak utuh | actual: gagal, 30
+[PASS] TC-F04 - Error tulis dilaporkan | actual: gagal: tidak bisa menulis build/folder_tidak_ada_t10/x.csv.tmp
+[PASS] TC-M01 - Menu: input salah ditolak, alur hitung-ranking-cari, EOF keluar rapi | actual: 3 perintah, sesuai
+
+Laporan: docs/hasil_uji_tahap10.md
+Ringkasan: 55 PASS, 0 FAIL
