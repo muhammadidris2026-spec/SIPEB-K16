@@ -1,7 +1,7 @@
 # PROGRESS — SIPEB-K16
 
-**Terakhir diperbarui:** 2026-12-16 — Tahap 07 selesai (rumus M2); tidak melanjutkan ke tahap 08.  
-**Model:** Tahap 01–02: Big Pickle melalui OpenCode. Tahap 03–07: Claude (Anthropic), karena Big Pickle dan model gratis OpenCode lain terkena limit; dasar dan kronologi di §7.  
+**Terakhir diperbarui:** 2026-12-17 — Tahap 08 selesai (skor akhir + menu); tidak melanjutkan ke tahap 09.  
+**Model:** Tahap 01–02: Big Pickle melalui OpenCode. Tahap 03–08: Claude (Anthropic), karena Big Pickle dan model gratis OpenCode lain terkena limit; dasar dan kronologi di §7.  
 **Lingkungan kerja:** `/workspaces/SIPEB-K16` (workspace/OpenCode). Status kuota GitHub Codespaces dan GitHub Pages **tidak diverifikasi** pada tahap ini.
 
 ## 1. Status 12 tahap
@@ -15,7 +15,7 @@
 | 05 | `05_sort_search_callstack.md` | **SELESAI** | Selection Sort manual (tukar seluruh record), Linear Search id dan kondisi, rantai call stack nyata dengan pencatat jejak; 35 uji PASS, ASan/UBSan 0 error, `make larangan` PASS. Tie-break: S ↓, M2 ↓, id ↑. Bukti di §10. Dikerjakan dengan Claude (lihat §7). |
 | 06 | `06_implementasi_m1.md` | **SELESAI** | Fungsi terpisah per indikator M1 (jarak 50, volume COST pada v_eq per stratum, kondisi 100/75/50/25), normalisasi BENEFIT/COST + max==min → 50, M1 presisi penuh; 42 uji PASS termasuk contoh manual TRIP-006 (M1 = 58.7479849083). Bukti di §11. Dikerjakan dengan Claude (lihat §7). |
 | 07 | `07_implementasi_m2.md` | **SELESAI** | Efisiensi km/L (BENEFIT), konsumsi L/100 km (COST), deviasi terhadap target 12.0 km/L (COST); penjaga bagi nol; target ≤ 0 ditolak; 36 uji PASS termasuk contoh manual TRIP-006 (M2 = 75.4733851707). Bukti di §12. Dikerjakan dengan Claude (lihat §7). |
-| 08 | `08_integrasi_menu_ranking.md` | BELUM DIMULAI | `NOT RUN`. |
+| 08 | `08_integrasi_menu_ranking.md` | **SELESAI** | Skor akhir `S = 0.50M1 + 0.50M2` hanya untuk VALID; aplikasi console `build/sipeb` dengan menu tambah/tampil/ubah/hapus/hitung/ranking/cari/riwayat/simpan/muat/keluar; validasi input nonangka, di luar menu, kosong, EOF, list kosong; 55 uji PASS (unit + e2e), e2e 30 record dicatat di `tests/log_tahap08_e2e.txt`. Menu riwayat dan simpan baru berupa pesan, implementasinya tahap 09. Bukti di §13. Dikerjakan dengan Claude (lihat §7). |
 | 09 | `09_stack_filehandling.md` | BELUM DIMULAI | `NOT RUN`. |
 | 10 | `10_pengujian.md` | BELUM DIMULAI | `NOT RUN`. |
 | 11 | `11_validasi_sensitivitas.md` | BELUM DIMULAI | `NOT RUN`. |
@@ -92,6 +92,18 @@
 | `docs/m2_method.md` | Dibuat | Rumus, satuan, turunan dari variabel sumber, normalisasi, penjagaan data, contoh hitung TRIP-006, catatan perilaku, asumsi, keterbatasan. |
 | `Makefile` | Diubah | Target `test07`, `memcheck` tahap 04–07. |
 
+### Tahap 08
+
+| File | Aksi | Isi singkat |
+|---|---|---|
+| `src/skor_akhir.h/.cpp` | Dibuat | `hitungSkorAkhir(Candidate*)` (S = 0.50·M1 + 0.50·M2, bobot `constexpr` + `static_assert`), `resetSkor()`, `hitungStatus()`, `hitungSemuaSkor()` (reset → M1 → M2 → S), header skenario (seed, target, jumlah per status), tabel skor komponen, daftar record yang tidak masuk ranking beserta alasan. |
+| `src/menu.h/.cpp` | Dibuat | Pembaca input per baris (`bacaPilihan`, `bacaTeksWajib`, `bacaAngkaAtauNA`, `bacaKondisi`, `bacaYaTidak`; semua berhenti saat EOF) dan kelas `Aplikasi` dengan 10 menu + keluar. Data berubah → skor ditandai basi; ranking menghitung ulang otomatis. |
+| `src/main.cpp` | Dibuat | Program utama `build/sipeb [--jejak] [path.csv]`. |
+| `tests/test_tahap08.cpp` | Dibuat | 55 uji: S per pointer, nullptr/INVALID/NaN ditolak, dataset 30 (TRIP-006 S = 67.1106850395), ranking terurut, seri TRIP-006/TRIP-030, reset skor, fixture non-VALID tetap NaN, pembaca input, e2e menu (CRUD, cari, input salah, EOF, list kosong, muat gagal/fixture). |
+| `tests/input_tahap08_e2e.txt`, `tests/log_tahap08_e2e.txt` | Dibuat | Input skrip dan log keluaran aplikasi nyata (`make e2e08`). |
+| `docs/integrasi_menu.md` | Dibuat | Formula skor akhir, alur hitung, tabel menu ↔ materi, validasi input, bukti, keterbatasan. |
+| `Makefile` | Diubah | Tambah `src/skor_akhir.cpp`, `src/menu.cpp`; target `test08`, `app`, `run`, `e2e08`; `memcheck` tahap 04–08 + aplikasi e2e. |
+
 Tidak ada file `.cpp`, `.h`, `.js`, `.html`, `.css`, `.csv`, atau dataset yang dibuat/diubah pada tahap 01–02. Tidak ada commit atau push oleh AI; commit dan push dilakukan anggota kelompok.
 
 ## 3. Perintah yang dijalankan dan hasil aktual
@@ -124,8 +136,9 @@ Tidak ada file `.cpp`, `.h`, `.js`, `.html`, `.css`, `.csv`, atau dataset yang d
 3. **Batas simulasi buatan:** `jarak ≤ 1000 km` dan `volume ≤ 200 L` ditetapkan sebagai asumsi untuk aturan `INVALID`, bukan standar nyata; perlu tinjauan pada tahap validasi.
 4. **PUBLISH_BLOCKED:** belum ada persetujuan eksplisit untuk repository publik/GitHub Pages; tidak ada push atau aktivasi Pages.
 5. **NOT VERIFIED:** kuota Codespaces gratis dan status akses gratis tidak diperiksa secara terpisah; tidak ada tindakan berbayar. Tidak ada indikasi limit Big Pickle pada sesi ini, dan tidak ada model/fallback lain yang dipakai.
-6. **Tahap 08–12 belum dimulai.** Diperlukan instruksi eksplisit dari pengguna untuk melanjutkan.
+6. **Tahap 09–12 belum dimulai.** Diperlukan instruksi eksplisit dari pengguna untuk melanjutkan.
 7. **Konsistensi tie-break:** `05_sort_search_callstack.md` menyebut tie-break `M1` menurun "kecuali spesifikasi resmi proyek menyatakan aturan berbeda"; `PROJECT_SPEC.md` FR-11 dan `docs/design.md` §8 memakai `M2` menurun. **Diputuskan di tahap 05:** dipakai `M2` menurun, karena prompt 05 sendiri mengizinkan aturan dari spesifikasi proyek dan FR-11 serta `docs/design.md` §8 sudah menetapkan M2. Alasan dicatat di `docs/algorithm_notes.md` §2.1.
+8. **Menu riwayat (8) dan simpan (9)** sudah ada di menu tahap 08 tetapi baru menampilkan pesan "belum tersedia"; stack LIFO manual dan simpan CSV transaksional dikerjakan di tahap 09.
 
 ## 6. Langkah berikutnya
 
@@ -243,3 +256,26 @@ M2 dan skor akhir S: `NOT RUN` (tahap 07–08).
 | Total bobot M2 = 100% | PASS (`static_assert` + uji) |
 
 Skor akhir S dan menu utama: `NOT RUN` (tahap 08).
+
+## 13. Bukti tahap 08 (dijalankan di Codespace `fantastic spork`)
+
+| Perintah | Hasil aktual |
+|---|---|
+| `rm -rf build && make build/test_tahap04 … build/test_tahap08 build/sipeb` | **PASS** — compile tanpa warning/error. |
+| `make test08` | **PASS** — `Ringkasan: 55 PASS, 0 FAIL`. |
+| `make test04`, `test05`, `test06`, `test07` (regresi) | **PASS** — 82, 35, 42, 36 PASS. |
+| `make e2e08` | **PASS** — aplikasi berjalan sampai menu 0 tanpa crash; log 334 baris di `tests/log_tahap08_e2e.txt`. |
+| `make memcheck` | **PASS** — tahap 04–08 dan aplikasi e2e di bawah ASan/UBSan; tidak ada laporan error/leak. |
+| `make larangan` | **PASS** |
+
+| Kasus yang diminta prompt 08 | Hasil |
+|---|---|
+| Skor akhir sesuai formula K16 | PASS (S = 0.50·M1 + 0.50·M2; TRIP-006 S = 67.1106850395, dihitung terpisah lalu dicocokkan) |
+| Hanya VALID diberi S dan masuk ranking | PASS (fixture: 1 dari 13 record; non-VALID tetap NaN, bukan 0) |
+| Tampil skor komponen, skor akhir, urutan, alasan dikecualikan | PASS (menu 5 dan 6) |
+| Menu tambah/tampil/ubah/hapus/hitung/ranking/cari/muat/keluar | PASS |
+| Menu riwayat/simpan | Tersedia sebagai pesan; fungsi `NOT RUN` (tahap 09) |
+| Input nonangka, di luar menu, string kosong | PASS (ditolak dan diminta ulang) |
+| EOF di menu utama dan di tengah sub-menu | PASS (keluar rapi, tanpa infinite loop) |
+| List kosong | PASS (pesan jelas di semua menu) |
+| End-to-end 30 record | PASS (hitung 30 VALID; ranking 1 = TRIP-005 S 80.96, terakhir = TRIP-023 S 15.00; tambah 3, ubah 1, hapus 1) |
